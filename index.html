@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>단위·환율 변환기</title>
+<meta name="claude:search" content="환율(달러, 파운드, 유로, 엔, 위안)과 인치, 온스, 파운드, 평, 화씨 같은 단위를 원화와 한국 단위로 바꿔 주는 변환기입니다. £129.99 9.7oz 같은 글을 붙여넣으면 단위를 알아서 찾아 계산합니다. 환율은 직접 고칠 수 있습니다.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f5f3ee;--card:#fffdf9;--ink:#1d2b28;--mute:#66726f;--line:#d9d5c9;--accent:#0f6b5c;--accent-ink:#fff;--hi:#e4efe9;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141a19;--card:#1c2423;--ink:#e8efec;--mute:#93a29e;--line:#31403d;--accent:#4cc3a9;--accent-ink:#0b1513;--hi:#23332f}}
+:root[data-theme="dark"]{--bg:#141a19;--card:#1c2423;--ink:#e8efec;--mute:#93a29e;--line:#31403d;--accent:#4cc3a9;--accent-ink:#0b1513;--hi:#23332f}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;line-height:1.5}
+main{max-width:520px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.5rem;margin:8px 0 2px;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:0 0 16px;font-size:.92rem}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
+.tabs button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:999px;font:inherit;font-size:.92rem;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.inrow{display:flex;gap:8px}
+input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;min-width:0}
+.inrow input{flex:1;font-size:1.3rem;font-weight:600}
+.inrow select{width:40%}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+ul.res{list-style:none;margin:14px 0 0;padding:0}
+ul.res li{display:flex;justify-content:space-between;gap:12px;padding:10px 4px;border-top:1px solid var(--line)}
+ul.res li.kr{background:var(--hi);border-radius:8px;border-top-color:transparent;padding:10px 10px;margin-bottom:2px}
+ul.res .v{font-weight:600;font-variant-numeric:tabular-nums;text-align:right;word-break:break-all}
+ul.res .u{color:var(--mute)}
+.rates{margin-top:16px;padding-top:12px;border-top:1px dashed var(--line)}
+.rates h2{font-size:.95rem;margin:0 0 4px}
+.rates p{margin:0 0 10px;color:var(--mute);font-size:.84rem}
+.rgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rgrid label{display:flex;flex-direction:column;font-size:.82rem;color:var(--mute);gap:3px}
+.rgrid input{font-size:1rem}
+.note{color:var(--mute);font-size:.82rem;margin-top:14px}
+textarea{width:100%;font:inherit;font-size:1.05rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;resize:vertical;min-height:76px}
+.smart{margin-bottom:22px}
+.sec{font-size:.95rem;margin:0 0 8px}
+ul.hits{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+ul.hits li{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.hits .o{color:var(--mute);font-size:.88rem}
+.hits .p{font-weight:700;font-size:1.2rem;font-variant-numeric:tabular-nums;color:var(--accent)}
+.hits .s{color:var(--mute);font-size:.84rem;font-variant-numeric:tabular-nums}
+.hint{color:var(--mute);font-size:.88rem;margin:8px 0 0}
+.rgrid select{font-size:1rem}
+#ing{width:100%;margin-top:8px}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 6px;border-top:1px solid var(--line);text-align:right}
+th{color:var(--mute);font-weight:500;font-size:.85rem}
+th:first-child,td:first-child{text-align:left}
+tr.on{background:var(--hi);font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<h1>단위·환율 변환기</h1>
+<p class="sub">숫자와 단위가 섞인 글을 붙여넣으면 알아서 바꿔 줘요.</p>
+<section class="panel smart">
+  <h2 class="sec">붙여넣기</h2>
+  <textarea id="paste" placeholder="£129.99  $62.98  9.7oz  31.5in" aria-label="변환할 글 붙여넣기"></textarea>
+  <p class="hint" id="hint">통화 기호나 단위가 붙은 숫자를 찾아 한국 단위로 바꿔요. 여러 개를 한꺼번에 넣어도 돼요.</p>
+  <ul class="hits" id="hits"></ul>
+</section>
+<h2 class="sec">직접 골라서 바꾸기</h2>
+<div class="tabs" role="tablist" id="tabs"></div>
+<section class="panel" id="main">
+  <div class="inrow">
+    <input id="val" type="number" inputmode="decimal" value="100" aria-label="바꿀 값">
+    <select id="unit" aria-label="단위"></select>
+  </div>
+  <select id="ing" hidden aria-label="재료"><option value="">재료를 고르면 무게(g)도 보여줘요</option><option value="1">물</option><option value="1.03">우유</option><option value="0.53">밀가루</option><option value="0.85">설탕</option><option value="0.93">흑설탕</option><option value="0.96">버터</option><option value="1.42">꿀</option><option value="0.78">쌀</option><option value="0.92">식용유</option></select>
+  <ul class="res" id="res"></ul>
+  <div class="rates" id="rates" hidden>
+    <h2>환율 직접 수정</h2>
+    <p>원화 기준 값입니다. 2026년 12월 초 은행 고시 기준 대략값이라, 결제 전에 실제 카드사·은행 환율로 고쳐서 쓰세요. 파운드는 확인하지 못한 추정값입니다. 고친 값은 이 기기에 저장돼요.</p>
+    <div class="rgrid" id="rgrid"></div>
+  </div>
+</section>
+<section class="panel" id="sizep" hidden>
+  <select id="sztype" style="width:100%" aria-label="종류"><option value="m">남성 신발</option><option value="w">여성 신발</option><option value="t">상의 (남녀 공용)</option></select>
+  <div class="inrow" style="margin-top:8px"><input id="szin" type="number" inputmode="decimal" placeholder="내 한국 사이즈 (예: 265, 100)" style="font-size:1rem" aria-label="내 한국 사이즈"></div>
+  <div style="overflow-x:auto"><table id="sztab"></table></div>
+</section>
+<section class="panel" id="taxp" hidden>
+  <div class="rgrid">
+    <label>물품 가격<input id="tp" type="number" inputmode="decimal" value="150"></label>
+    <label>통화<select id="tc"><option>USD</option><option>GBP</option><option>EUR</option><option>JPY</option><option>CNY</option><option>KRW</option></select></label>
+    <label>국제 운임·보험<input id="tf" type="number" inputmode="decimal" value="0"></label>
+    <label>출발 국가<select id="tcn"><option value="150">미국 외 (150달러)</option><option value="200">미국 특송 (200달러)</option></select></label>
+    <label>품목<select id="ti"></select></label>
+    <label>관세율 (%)<input id="tr" type="number" step="any" inputmode="decimal" value="8"></label>
+  </div>
+  <ul class="res" id="taxres"></ul>
+</section>
+<p class="note" id="note"></p>
+<p class="note">환율 제공: <a href="https://www.exchangerate-api.com" rel="noopener">ExchangeRate-API</a></p>
+</main>
+<script>
+var rates={USD:1315,EUR:1425,GBP:1720,JPY:8.22,CNY:198};
+var RV="2026-12-11";try{var sv=JSON.parse(localStorage.getItem("fxrates"));if(sv&&sv.v===RV)for(var kk in sv.r)if(sv.r[kk]>0)rates[kk]=sv.r[kk]}catch(e){}
+var cats={
+ money:{name:"환율",note:"일본 엔은 1엔 기준으로 계산합니다(100엔당 환율을 100으로 나눈 값).",units:[["KRW","원 (KRW)",1],["USD","달러 (USD)",null],["EUR","유로 (EUR)",null],["GBP","파운드 (GBP)",null],["JPY","엔 (JPY)",null],["CNY","위안 (CNY)",null]],kr:"KRW"},
+ len:{name:"길이",note:"옷·가구·모니터 치수 확인용입니다.",units:[["cm","센티미터 (cm)",0.01],["mm","밀리미터 (mm)",0.001],["m","미터 (m)",1],["in","인치 (in)",0.0254],["ft","피트 (ft)",0.3048],["yd","야드 (yd)",0.9144]],kr:"cm"},
+ wt:{name:"무게",note:"1 lb = 16 oz. 배송비 계산 때 kg으로 확인하세요.",units:[["g","그램 (g)",1],["kg","킬로그램 (kg)",1000],["oz","온스 (oz)",28.349523],["lb","파운드 (lb)",453.59237]],kr:"g"},
+ vol:{name:"부피",note:"미국 기준 fl oz와 gallon입니다.",units:[["ml","밀리리터 (ml)",1],["l","리터 (L)",1000],["floz","액량 온스 (fl oz)",29.573530],["cup","컵 (US cup)",236.588],["gal","갤런 (US gal)",3785.411784]],kr:"ml"},
+ area:{name:"면적",note:"1평 = 약 3.3058㎡.",units:[["py","평",3.305785],["m2","제곱미터 (㎡)",1],["ft2","제곱피트 (sq ft)",0.09290304],["ac","에이커 (acre)",4046.8564]],kr:"py"},
+ temp:{name:"온도",note:"오븐·전기 제품 온도 확인용입니다.",units:[["C","섭씨 (°C)"],["F","화씨 (°F)"]],kr:"C"},
+ cook:{name:"요리",note:"재료 무게는 평균적인 밀도로 계산한 대략값이에요. 가루류는 눌러 담는 정도에 따라 달라져요.",units:[["tsp","티스푼 (tsp)",4.92892],["tbsp","테이블스푼 (tbsp)",14.7868],["cup","컵 (US cup)",236.588],["ml","밀리리터 (ml)",1],["kcup","한국 계량컵 (200ml)",200],["ktbsp","한국 큰술 (15ml)",15],["ktsp","한국 작은술 (5ml)",5]],kr:"ml"},
+ size:{name:"사이즈",special:1,note:"브랜드마다 조금씩 달라서 대략적인 참고용이에요. 입력한 값과 가장 가까운 줄이 강조돼요."},
+ tax:{name:"관세",special:1,note:"한도 판단은 물품 가격 기준이고 국제 운임은 빠져요. 한도를 넘으면 초과분이 아니라 전체에 세금이 붙어요. 건강기능식품·의약품은 미국발이어도 150달러 기준이에요. 관세율은 대략값이니 실제 세액은 관세청 '해외직구물품 예상세액 조회'로 꼭 확인하세요."}
+};
+var cur="money",tabs=document.getElementById("tabs"),val=document.getElementById("val"),unit=document.getElementById("unit"),res=document.getElementById("res");
+function fmt(n){if(!isFinite(n))return"-";var a=Math.abs(n);var d=a>=1000?0:a>=10?2:a>=1?3:5;return n.toLocaleString("ko-KR",{maximumFractionDigits:d})}
+function factor(c,u){if(c==="money"){return u==="KRW"?1:rates[u]}return u[2]}
+function render(){
+ var c=cats[cur],sel=unit.value,v=parseFloat(val.value),out="";
+ c.units.forEach(function(u){
+  var r;
+  if(isNaN(v)){r=NaN}
+  else if(cur==="temp"){var cc=sel==="C"?v:(v-32)*5/9;r=u[0]==="C"?cc:cc*9/5+32}
+  else if(cur==="money"){var base=v*(sel==="KRW"?1:rates[sel]);r=u[0]==="KRW"?base:base/rates[u[0]]}
+  else{var f=function(k){return c.units.filter(function(x){return x[0]===k})[0][2]};r=v*f(sel)/u[2]}
+  if(u[0]===sel)return;
+  out+='<li class="'+(u[0]===c.kr?"kr":"")+'"><span class="u">'+u[1]+'</span><span class="v">'+fmt(r)+'</span></li>';
+ });
+ if(cur==="cook"&&ing.value&&!isNaN(v)){var mlv=v*c.units.filter(function(x){return x[0]===sel})[0][2];out='<li class="kr"><span class="u">'+ing.options[ing.selectedIndex].text+' 무게</span><span class="v">'+fmt(mlv*parseFloat(ing.value))+' g</span></li>'+out}
+ res.innerHTML=out;
+ document.getElementById("note").textContent=c.note;
+}
+function setCat(k){
+ cur=k;var c=cats[k];
+ Array.prototype.forEach.call(tabs.children,function(b){b.setAttribute("aria-selected",b.dataset.k===k)});
+ document.getElementById("main").hidden=!!c.special;document.getElementById("sizep").hidden=k!=="size";document.getElementById("taxp").hidden=k!=="tax";
+ if(c.special){document.getElementById("note").textContent=c.note;if(k==="size")sizeRender();else taxRender();return}
+ ing.hidden=k!=="cook";
+ unit.innerHTML=c.units.map(function(u,i){return '<option value="'+u[0]+'">'+u[1]+'</option>'}).join("");
+ unit.value=k==="money"?"USD":k==="len"?"in":k==="wt"?"oz":k==="vol"?"floz":k==="area"?"m2":k==="cook"?"cup":"F";
+ val.value=k==="money"?100:k==="temp"?350:1;
+ document.getElementById("rates").hidden=k!=="money";
+ Array.prototype.forEach.call(tabs.children,function(b){b.setAttribute("aria-selected",b.dataset.k===k)});
+ render();
+}
+Object.keys(cats).forEach(function(k){var b=document.createElement("button");b.textContent=cats[k].name;b.dataset.k=k;b.setAttribute("role","tab");b.onclick=function(){setCat(k)};tabs.appendChild(b)});
+var rg=document.getElementById("rgrid");
+[["USD","1달러당 원"],["GBP","1파운드당 원"],["EUR","1유로당 원"],["JPY","1엔당 원"],["CNY","1위안당 원"]].forEach(function(p){
+ var l=document.createElement("label");l.textContent=p[1];
+ var i=document.createElement("input");i.type="number";i.step="any";i.inputMode="decimal";i.value=rates[p[0]];
+ i.oninput=function(){var n=parseFloat(i.value);if(n>0){rates[p[0]]=n;try{localStorage.setItem("fxrates",JSON.stringify({v:RV,r:rates}))}catch(e){}render()}};
+ l.appendChild(i);rg.appendChild(l);
+});
+val.oninput=render;unit.onchange=render;
+var T={};
+function add(ks,c,u){ks.forEach(function(k){T[k]=[c,u]})}
+add(["in","inch","inches",'"',"″"],"len","in");add(["ft","foot","feet","'"],"len","ft");add(["yd","yard","yards"],"len","yd");add(["mm"],"len","mm");add(["cm"],"len","cm");add(["m"],"len","m");
+add(["oz","ounce","ounces"],"wt","oz");add(["lb","lbs","pound","pounds"],"wt","lb");add(["g"],"wt","g");add(["kg"],"wt","kg");
+add(["floz"],"vol","floz");add(["ml"],"vol","ml");add(["l","liter","liters","litre","litres"],"vol","l");add(["gal","gallon","gallons"],"vol","gal");add(["cup","cups"],"vol","cup");
+add(["sqft","squarefeet","ft2"],"area","ft2");add(["m2","㎡","sqm"],"area","m2");add(["평"],"area","py");add(["acre","acres"],"area","ac");
+add(["tbsp","tablespoon","tablespoons"],"cook","tbsp");add(["tsp","teaspoon","teaspoons"],"cook","tsp");
+add(["°f","℉"],"temp","F");add(["°c","℃"],"temp","C");
+var S={"$":"USD","£":"GBP","€":"EUR","¥":"JPY","￥":"JPY","₩":"KRW"};
+var W={usd:"USD",gbp:"GBP",eur:"EUR",jpy:"JPY",cny:"CNY",rmb:"CNY",krw:"KRW","원":"KRW","달러":"USD","엔":"JPY","위안":"CNY","유로":"EUR"};
+var NUM="(\\d[\\d,]*(?:\\.\\d+)?|\\.\\d+)";
+var reSym=new RegExp("([£$€¥￥₩])\\s*"+NUM,"g");
+var reUnit=new RegExp(NUM+"\\s*(fl\\.?\\s?oz|sq\\.?\\s?ft|sq\\.?\\s?m|square\\s?feet|inches|inch|in|feet|foot|ft2|ft|yards|yard|yd|mm|cm|ml|m2|㎡|m|ounces|ounce|oz|pounds|pound|lbs|lb|kg|g|liters|liter|litres|litre|l|gallons|gallon|gal|cups|cup|tablespoons|tablespoon|tbsp|teaspoons|teaspoon|tsp|acres|acre|평|°\\s?[FfCc]|℉|℃|\"|″|'|usd|gbp|eur|jpy|cny|rmb|krw|원|달러|엔|위안|유로)(?![A-Za-z])","gi");
+var paste=document.getElementById("paste"),hits=document.getElementById("hits"),hint=document.getElementById("hint");
+function key(s){return s.toLowerCase().replace(/[\s.]/g,"")}
+function pn(s){return parseFloat(s.replace(/,/g,""))}
+function esc(s){return s.replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function lab(u){if(u[0]==="KRW")return"원";var m=u[1].match(/\((.+)\)/);return m?m[1]:u[1]}
+function conv(c,from,to,v){
+ if(c==="temp"){var cc=from==="C"?v:(v-32)*5/9;return to==="C"?cc:cc*9/5+32}
+ if(c==="money"){var b=v*(from==="KRW"?1:rates[from]);return to==="KRW"?b:b/rates[to]}
+ var us=cats[c].units,ff=us.filter(function(x){return x[0]===from})[0][2],tf=us.filter(function(x){return x[0]===to})[0][2];return v*ff/tf}
+function smart(){
+ var t=paste.value,f=[],m;
+ reSym.lastIndex=0;while((m=reSym.exec(t))){f.push({i:m.index,o:m[0],c:"money",u:S[m[1]],v:pn(m[2])})}
+ reUnit.lastIndex=0;while((m=reUnit.exec(t))){var k=key(m[2]),d=W[k]?["money",W[k]]:T[k];if(d)f.push({i:m.index,o:m[0],c:d[0],u:d[1],v:pn(m[1])})}
+ f.sort(function(a,b){return a.i-b.i});f=f.slice(0,20);
+ if(!t.trim()){hits.innerHTML="";hint.textContent="통화 기호나 단위가 붙은 숫자를 찾아 한국 단위로 바꿔요. 여러 개를 한꺼번에 넣어도 돼요.";return}
+ if(!f.length){hits.innerHTML="";hint.textContent="단위가 붙은 숫자를 찾지 못했어요. 예: 9.7oz, £129.99, 31.5 in";return}
+ hint.textContent=f.length+"개를 찾았어요.";
+ hits.innerHTML=f.map(function(x){
+  var us=cats[x.c].units.filter(function(u){return u[0]!==x.u});
+  var p=us.filter(function(u){return u[0]===cats[x.c].kr})[0]||us[0];
+  var rest=us.filter(function(u){return u!==p}).map(function(u){return fmt(conv(x.c,x.u,u[0],x.v))+" "+lab(u)}).join(" · ");
+  return '<li><div class="o">'+esc(x.o.trim())+'</div><div class="p">≈ '+fmt(conv(x.c,x.u,p[0],x.v))+' '+lab(p)+'</div><div class="s">'+rest+'</div></li>'}).join("");
+}
+paste.oninput=smart;rg.addEventListener("input",smart);
+var ing=document.getElementById("ing");ing.onchange=render;
+var SZ={
+ m:{h:["한국","US","UK","EU"],rows:[6,6.5,7,7.5,8,8.5,9,9.5,10,10.5,11,11.5,12].map(function(u,i){var eu=[38.5,39,40,40.5,41,42,42.5,43,44,44.5,45,45.5,46][i],mm=240+(u-6)*10;return{k:mm,c:[mm+"mm",u,u-1,eu]}})},
+ w:{h:["한국","US","UK","EU"],rows:[5,5.5,6,6.5,7,7.5,8,8.5,9,9.5,10,10.5,11].map(function(u,i){var eu=[35.5,36,36.5,37,37.5,38,38.5,39,40,40.5,41,42,42.5][i],mm=230+(u-6)*10;return{k:mm,c:[mm+"mm",u,u-2.5,eu]}})},
+ t:{h:["한국 호칭","US","가슴 (in)","가슴 (cm)"],rows:[[90,"XS","32-34","81-86"],[95,"S","34-36","86-91"],[100,"M","38-40","97-102"],[105,"L","42-44","107-112"],[110,"XL","46-48","117-122"],[115,"XXL","50-52","127-132"]].map(function(r){return{k:r[0],c:r}})}
+};
+var szt=document.getElementById("sztype"),szi=document.getElementById("szin"),szb=document.getElementById("sztab");
+function sizeRender(){
+ var d=SZ[szt.value],n=parseFloat(szi.value),best=-1,bd=1e9;
+ if(n>0)d.rows.forEach(function(r,i){var x=Math.abs(r.k-n);if(x<bd){bd=x;best=i}});
+ szb.innerHTML="<tr>"+d.h.map(function(h){return"<th>"+h+"</th>"}).join("")+"</tr>"+d.rows.map(function(r,i){return"<tr"+(i===best?' class="on"':"")+">"+r.c.map(function(x){return"<td>"+x+"</td>"}).join("")+"</tr>"}).join("");
+}
+szt.onchange=sizeRender;szi.oninput=sizeRender;
+var TI=[["일반 잡화",8],["의류",13],["신발",13],["가방",8],["화장품",6.5],["전자제품",0],["장난감·취미용품",8]];
+var tp=document.getElementById("tp"),tc=document.getElementById("tc"),tf=document.getElementById("tf"),tcn=document.getElementById("tcn"),ti=document.getElementById("ti"),tr=document.getElementById("tr"),tres=document.getElementById("taxres");
+ti.innerHTML=TI.map(function(x){return'<option value="'+x[1]+'">'+x[0]+'</option>'}).join("");
+ti.onchange=function(){tr.value=ti.value;taxRender()};
+[tp,tc,tf,tcn,tr].forEach(function(e){e.oninput=taxRender;e.onchange=taxRender});
+rg.addEventListener("input",function(){if(cur==="tax")taxRender()});
+function taxRender(){
+ var fx=tc.value==="KRW"?1:rates[tc.value],p=parseFloat(tp.value)||0,fr=parseFloat(tf.value)||0,lim=parseFloat(tcn.value),lk=lim*rates.USD,pk=p*fx,r=(parseFloat(tr.value)||0)/100;
+ var base=(p+fr)*fx,duty=base*r,vat=(base+duty)*0.1,free=pk<=lk,tax=free?0:duty+vat;
+ var rows=[["물품 가격",fmt(pk)+" 원"],["면세 한도",fmt(lk)+" 원 ("+lim+"달러)"],["판정",free?"면세 (세금 없음)":"과세 (한도 초과)",1]];
+ if(free&&pk>lk*0.9)rows.push(["주의","한도 근처예요"]);
+ if(!free)rows.push(["과세 가격 (물품+운임)",fmt(base)+" 원"],["관세 "+(r*100)+"%",fmt(duty)+" 원"],["부가세 10%",fmt(vat)+" 원"]);
+ rows.push(["예상 세금 합계",fmt(tax)+" 원",1],["총 예상 비용 (운임·세금 포함)",fmt(pk+fr*fx+tax)+" 원",1]);
+ tres.innerHTML=rows.map(function(x){return'<li class="'+(x[2]?"kr":"")+'"><span class="u">'+x[0]+'</span><span class="v">'+x[1]+'</span></li>'}).join("");
+}
+(function(){
+ var ord=["USD","GBP","EUR","JPY","CNY"];
+ fetch("https://open.er-api.com/v6/latest/USD").then(function(r){return r.json()}).then(function(d){
+  var q=d&&d.rates;if(!q||!q.KRW)return;
+  ord.forEach(function(c){if(q[c])rates[c]=q.KRW/q[c]});
+  var ins=rg.querySelectorAll("input");
+  ord.forEach(function(c,i){if(ins[i])ins[i].value=+rates[c].toFixed(c==="JPY"||c==="CNY"?3:1)});
+  var ds=(d.time_last_update_utc||"").slice(5,16);
+  document.querySelector(".rates p").textContent="자동으로 불러온 환율이에요"+(ds?" ("+ds+" UTC 기준)":"")+". 은행·카드사 환율과 조금 다를 수 있어요. 직접 고쳐도 돼요.";
+  render();smart();if(cur==="tax")taxRender();
+ }).catch(function(){});
+})();
+setCat("money");
+</script>
+</body>
+</html>
