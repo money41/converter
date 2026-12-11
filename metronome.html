@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>메트로놈</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="템포를 버튼과 막대로 조절하고, 1~13박자와 강세, 여러 소리를 고를 수 있는 무료 온라인 메트로놈">
+<style>
+:root{--bg:#e8ecf2;--card:#f7f9fc;--ink:#14203a;--mute:#5b6882;--line:#cdd5e2;--acc:#2a55e8;--acc-ink:#fff;--hit:#e5483b;--f1:#dbe4ff;--f2:#ffd9d4}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1626;--card:#18223a;--ink:#e6ecfa;--mute:#8f9cba;--line:#2a3652;--acc:#6f93ff;--acc-ink:#0f1626;--hit:#ff7a6e;--f1:#26386e;--f2:#5a2a30}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;line-height:1.5}
+main{max-width:520px;margin:0 auto;padding:16px 16px 48px}
+nav a{color:var(--mute);font-size:.88rem}
+h1{font-size:1.2rem;margin:6px 0 10px;letter-spacing:-.02em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+button,select{font:inherit;color:var(--ink)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.num{font-size:clamp(4.2rem,22vw,6.2rem);font-weight:800;line-height:1;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.unit{color:var(--mute);font-size:.85rem;display:inline-block;margin-right:8px}
+.tempo{color:var(--mute);font-size:.88rem;display:inline}
+.pw{position:relative;width:96px;height:96px;flex:none}
+.pend{position:absolute;left:calc(50% - 3px);bottom:10px;width:6px;height:80px;background:var(--ink);border-radius:3px;transform-origin:50% 100%}
+.pend::after{content:"";position:absolute;left:-7px;top:12px;width:20px;height:20px;border-radius:50%;background:var(--hit)}
+.base{position:absolute;left:18px;right:18px;bottom:0;height:12px;border-radius:6px;background:var(--line)}
+.steps{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:12px 0}
+.steps button,.sm{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 0;font-weight:600;cursor:pointer;font-variant-numeric:tabular-nums}
+.steps button:active,.sm:active{background:var(--line)}
+.pair{display:grid;grid-template-columns:3fr 2fr;gap:16px;margin-bottom:10px}
+.pair label{display:flex;flex-direction:column;font-size:.85rem;color:var(--mute);min-width:0}
+input[type=range]{width:100%;height:34px;accent-color:var(--acc);margin:0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0}
+.row b{font-size:.95rem}
+.stp{display:flex;align-items:center;gap:8px}
+.stp .sm{width:38px;padding:6px 0}
+.stp output{min-width:2em;text-align:center;font-size:1.2rem;font-weight:700}
+.dots{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+.dot{width:38px;height:38px;border-radius:50%;border:2px solid var(--acc);background:var(--acc);color:var(--acc-ink);font-weight:700;cursor:pointer;transition:transform .06s}
+.dot.s2{background:var(--hit);border-color:var(--hit);color:#fff}
+.dot.s0{background:transparent;color:var(--mute);border-color:var(--line)}
+.dot.on{transform:scale(1.3)}
+.hint{color:var(--mute);font-size:.82rem;margin:4px 0 0}
+.go{width:100%;border:0;border-radius:12px;padding:15px;font-size:1.2rem;font-weight:700;background:var(--acc);color:var(--acc-ink);cursor:pointer;margin-top:10px}
+.go[aria-pressed="true"]{background:var(--hit);color:#fff}
+.sounds{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.sounds button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:7px 14px;cursor:pointer}
+.sounds button[aria-pressed="true"]{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+ .num[contenteditable]{cursor:text;border-radius:8px;outline:none}
+.num:focus,#bn:focus{background:var(--line)}
+#bn{cursor:text;border-radius:6px;outline:none}
+.sel{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:1rem}
+.chk{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:.92rem}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.dot{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<nav><a href="index.html">← 단위·환율 변환기</a></nav>
+<h1>메트로놈</h1>
+
+<section class="card" id="main">
+  <div class="top">
+    <div>
+      <div class="num" id="bpm" aria-label="BPM, 눌러서 직접 입력">100</div>
+      <span class="unit">BPM</span><span class="tempo" id="tn"></span>
+    </div>
+    <div class="pw" aria-hidden="true"><div class="pend" id="pend"></div><div class="base"></div></div>
+  </div>
+  <div class="steps" id="steps">
+    <button data-d="-10">−10</button><button data-d="-5">−5</button><button data-d="-1">−1</button>
+    <button data-d="1">+1</button><button data-d="5">+5</button><button data-d="10">+10</button>
+  </div>
+  <div class="pair">
+    <label>템포<input type="range" id="sl" min="20" max="300" value="100" aria-label="템포 조절 막대"></label>
+    <label>음량 <span id="vl">70%</span><input type="range" id="vol" min="0" max="100" value="70" aria-label="음량"></label>
+  </div>
+  <div class="row"><b>박자</b>
+    <div class="stp"><button class="sm" id="bm" aria-label="박자 줄이기">−</button><output id="bn" aria-label="박자 수, 눌러서 직접 입력">4</output><button class="sm" id="bp" aria-label="박자 늘리기">+</button></div>
+  </div>
+  <div class="dots" id="dots"></div>
+  <p class="hint">점을 누르면 강세 → 보통 → 무음 순서로 바뀌어요.</p>
+  <button class="go" id="go" aria-pressed="false">시작</button>
+</section>
+
+<section class="card">
+  <b>드럼 리듬</b>
+  <select class="sel" id="rhy" aria-label="드럼 리듬" style="margin-top:8px"></select>
+  <label class="chk"><input type="checkbox" id="clk"> 메트로놈 클릭 소리도 같이</label>
+</section>
+
+<section class="card">
+  <b>소리</b>
+  <div class="sounds" id="sounds"></div>
+  <div class="row"><b>탭 템포</b><button class="sm" id="tap" style="padding:9px 22px">탭</button></div>
+  <p class="hint">박자에 맞춰 여러 번 누르면 템포가 맞춰져요. BPM이나 박자 숫자를 누르면 키보드로 직접 입력할 수 있어요.<br>단축키 — 스페이스: 시작/정지 · ←→: 템포 ±1 (Shift 누르면 ±10) · ↑↓: ±5 · − / + : 음량 ±5</p>
+</section>
+</main>
+<script>
+var $=function(i){return document.getElementById(i)};
+var SOUNDS=[["click","클릭"],["wood","우드블록"],["cow","카우벨"],["hat","하이햇"],["beep","전자음"],["mar","마림바"]];
+var bpm=100,beats=4,st=[2,1,1,1,1,1,1,1,1,1,1,1,1],snd="click",vol=0.7;
+var run=false,ac,master,nextT=0,idx=0,timer,q=[],taps=[],cnt=0,beatN=0,lastT=0,pend=$("pend"),rhy="none",clickOn=true,tick=0;
+var RH=[
+ {id:"rock",n:"8비트 록",b:4,sub:4,k:"x.......x.x.....",s:"....x.......x...",h:"x.x.x.x.x.x.x.x."},
+ {id:"pop16",n:"16비트 팝",b:4,sub:4,k:"x.....x.x...x...",s:"....x.......x...",h:"xxxxxxxxxxxxxxxx"},
+ {id:"disco",n:"디스코·하우스 (4온더플로어)",b:4,sub:4,k:"x...x...x...x...",p:"....x.......x...",o:"..x...x...x...x."},
+ {id:"hiphop",n:"힙합",b:4,sub:4,k:"x..x....x.x.....",s:"....x.......x...",h:"x.x.x.x.x.x.x.x."},
+ {id:"shuffle",n:"셔플 (블루스)",b:4,sub:3,k:"x.....x.....",s:"...x.....x..",h:"x.xx.xx.xx.x"},
+ {id:"swing",n:"재즈 스윙",b:4,sub:3,r:"x..x.xx..x.x",h:"...x.....x..",k:"x.....x....."},
+ {id:"bossa",n:"보사노바",b:4,sub:4,k:"x..x....x..x....",m:"x..x..x...x..x..",h:"x.x.x.x.x.x.x.x."},
+ {id:"reggae",n:"레게 (원드롭)",b:4,sub:4,k:"........x.......",m:"........x.......",h:"x.x.x.x.x.x.x.x."},
+ {id:"waltz",n:"왈츠 3/4",b:3,sub:2,k:"x.....",s:"..x.x.",h:"x.x.x."},
+ {id:"six8",n:"6/8",b:6,sub:1,k:"x.....",s:"...x..",h:"xxxxxx"}
+];
+function pat(){for(var i=0;i<RH.length;i++)if(RH[i].id===rhy)return RH[i];return null}
+function clamp(n,a,b){return Math.min(b,Math.max(a,n))}
+function save(){try{localStorage.setItem("metro",JSON.stringify({bpm:bpm,beats:beats,st:st,snd:snd,vol:vol,rhy:rhy,clk:clickOn}))}catch(e){}}
+try{var s=JSON.parse(localStorage.getItem("metro"));if(s){bpm=clamp(s.bpm|0,20,300)||100;beats=clamp(s.beats|0,1,13)||4;if(Array.isArray(s.st)&&s.st.length===13)st=s.st;if(RH.some(function(r){return r.id===s.rhy}))rhy=s.rhy;if(s.clk===false)clickOn=false;if(SOUNDS.some(function(x){return x[0]===s.snd}))snd=s.snd;if(s.vol>=0&&s.vol<=1)vol=s.vol}}catch(e){}
+function tname(n){return n<60?"Largo · 아주 느리게":n<76?"Adagio · 느리게":n<108?"Andante · 걷는 빠르기":n<120?"Moderato · 보통":n<168?"Allegro · 빠르게":"Presto · 아주 빠르게"}
+function setBpm(n){bpm=clamp(Math.round(n),20,300);$("bpm").textContent=bpm;$("bpm").dataset.v=bpm;$("sl").value=bpm;$("tn").textContent=tname(bpm);save()}
+function dots(){var h="";for(var i=0;i<beats;i++)h+='<button class="dot s'+st[i]+'" data-i="'+i+'" aria-label="'+(i+1)+'박 '+["무음","보통","강세"][st[i]]+'">'+(i+1)+'</button>';$("dots").innerHTML=h;$("bn").textContent=beats;$("bn").dataset.v=beats}
+function setBeats(n){beats=clamp(n,1,13);if(idx>=beats)idx=0;dots();save()}
+function audio(){if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.connect(ac.destination)}master.gain.value=vol*vol;if(ac.state==="suspended")ac.resume()}
+function tone(t,f,type,dur,g){var o=ac.createOscillator(),e=ac.createGain();o.type=type;o.frequency.value=f;e.gain.setValueAtTime(g,t);e.gain.exponentialRampToValueAtTime(0.001,t+dur);o.connect(e);e.connect(master);o.start(t);o.stop(t+dur+0.02)}
+function noise(t,dur,g,hp){var n=Math.floor(ac.sampleRate*dur),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(var i=0;i<n;i++)d[i]=Math.random()*2-1;var o=ac.createBufferSource();o.buffer=b;var f=ac.createBiquadFilter();f.type="highpass";f.frequency.value=hp;var e=ac.createGain();e.gain.setValueAtTime(g,t);e.gain.exponentialRampToValueAtTime(0.001,t+dur);o.connect(f);f.connect(e);e.connect(master);o.start(t)}
+function hit(t,lv){var a=lv===2,g=a?1:0.55;
+ if(snd==="click")tone(t,a?1800:1200,"square",0.03,g*0.45);
+ else if(snd==="wood"){tone(t,a?1100:800,"sine",0.07,g);tone(t,a?2200:1600,"triangle",0.03,g*0.4)}
+ else if(snd==="cow"){tone(t,a?820:600,"square",0.14,g*0.3);tone(t,a?1230:900,"square",0.14,g*0.22)}
+ else if(snd==="hat")noise(t,a?0.1:0.04,g*0.8,7000);
+ else if(snd==="beep")tone(t,a?1320:880,"sine",0.1,g*0.8);
+ else{var f=a?784:523;tone(t,f,"sine",0.3,g);tone(t,f*4,"sine",0.08,g*0.3)}}
+function kick(t){var o=ac.createOscillator(),e=ac.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+0.12);e.gain.setValueAtTime(1,t);e.gain.exponentialRampToValueAtTime(0.001,t+0.3);o.connect(e);e.connect(master);o.start(t);o.stop(t+0.32)}
+function drum(p,c,t){var on=function(k){return p[k]&&p[k].charAt(c)==="x"};
+ if(on("k"))kick(t);
+ if(on("s")){noise(t,0.16,0.7,1500);tone(t,190,"triangle",0.09,0.5)}
+ if(on("p")){noise(t,0.05,0.6,1200);noise(t+0.012,0.05,0.6,1200);noise(t+0.024,0.09,0.6,1200)}
+ if(on("m")){tone(t,1800,"square",0.02,0.25);noise(t,0.03,0.4,3000)}
+ if(on("h"))noise(t,0.04,p.sub===4&&c%2?0.25:0.45,7000);
+ if(on("o"))noise(t,0.25,0.4,6000);
+ if(on("r")){noise(t,0.3,0.3,8000);tone(t,3000,"triangle",0.15,0.08)}}
+function sched(){var p=pat(),sub=p?p.sub:1;while(nextT<ac.currentTime+0.12){var step=tick%(beats*sub),beat=Math.floor(step/sub);
+ if(step%sub===0){var lv=st[beat];if(lv>0&&(clickOn||!p))hit(nextT,lv);q.push({t:nextT,i:beat,n:cnt++})}
+ if(p)drum(p,tick%(p.b*p.sub),nextT);
+ nextT+=60/bpm/sub;tick++}}
+function flash(i){var d=$("dots").children;for(var k=0;k<d.length;k++)d[k].classList.toggle("on",k===i)}
+function draw(){if(!run){pend.style.transform="rotate(0deg)";return}var n=ac.currentTime;while(q.length&&q[0].t<=n){var b=q.shift();flash(b.i);lastT=b.t;beatN=b.n}var ph=Math.min(1,Math.max(0,(n-lastT)*bpm/60));pend.style.transform="rotate("+(26*Math.cos(Math.PI*(beatN+ph)))+"deg)";requestAnimationFrame(draw)}
+function start(){audio();run=true;idx=0;tick=0;q=[];cnt=0;beatN=0;lastT=ac.currentTime;nextT=ac.currentTime+0.06;sched();timer=setInterval(sched,25);draw();ui()}
+function stop(){run=false;clearInterval(timer);q=[];flash(-1);pend.style.transform="rotate(0deg)";ui()}
+function ui(){$("go").textContent=run?"정지":"시작";$("go").setAttribute("aria-pressed",run)}
+function toggle(){run?stop():start()}
+$("go").onclick=toggle;
+$("steps").onclick=function(e){var d=e.target.dataset.d;if(d)setBpm(bpm+parseInt(d,10))};
+$("sl").oninput=function(){setBpm(parseInt(this.value,10))};
+$("bm").onclick=function(){setBeats(beats-1)};$("bp").onclick=function(){setBeats(beats+1)};
+$("dots").onclick=function(e){var i=e.target.dataset.i;if(i===undefined)return;i=+i;st[i]=st[i]===0?2:st[i]-1;dots();save()};
+function setVol(n){n=clamp(n,0,100);vol=n/100;$("vol").value=n;$("vl").textContent=n+"%";if(master)master.gain.value=vol*vol;save()}
+$("vol").oninput=function(){setVol(this.value|0)};
+$("tap").onclick=function(){var n=Date.now();if(taps.length&&n-taps[taps.length-1]>2000)taps=[];taps.push(n);taps=taps.slice(-6);if(taps.length>1)setBpm(60000/((taps[taps.length-1]-taps[0])/(taps.length-1)))};
+$("sounds").innerHTML=SOUNDS.map(function(x){return'<button data-k="'+x[0]+'" aria-pressed="'+(x[0]===snd)+'">'+x[1]+'</button>'}).join("");
+$("sounds").onclick=function(e){var k=e.target.dataset.k;if(!k)return;snd=k;Array.prototype.forEach.call(this.children,function(b){b.setAttribute("aria-pressed",b.dataset.k===k)});save();if(!run){audio();hit(ac.currentTime+0.02,2)}};
+document.addEventListener("keydown",function(e){var t=e.target,tg=t.tagName,typing=(tg==="INPUT"&&t.type!=="range")||tg==="SELECT"||t.isContentEditable;if(typing||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(e.code==="Space"){if(tg!=="BUTTON"){e.preventDefault();toggle()}return}
+ var k=e.key,d=e.shiftKey?10:1,m=0;
+ if(tg!=="INPUT"){if(k==="ArrowLeft")m=-d;else if(k==="ArrowRight")m=d;else if(k==="ArrowDown")m=-5;else if(k==="ArrowUp")m=5;if(m){e.preventDefault();setBpm(bpm+m);return}}
+ var v=k==="-"||k==="_"?-5:k==="="||k==="+"?5:0;if(v)setVol(Math.round(vol*100)+v)});
+document.addEventListener("click",function(e){if(e.target.tagName==="BUTTON")e.target.blur()});
+function editable(el,min,max,set){el.contentEditable="true";el.inputMode="numeric";el.spellcheck=false;
+ el.onfocus=function(){var r=document.createRange();r.selectNodeContents(el);var g=getSelection();g.removeAllRanges();g.addRange(r)};
+ el.onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();el.blur()}else if(e.key==="Escape"){el.textContent=el.dataset.v;el.blur()}else if(e.key.length===1&&!/\d/.test(e.key)&&!e.ctrlKey&&!e.metaKey)e.preventDefault()};
+ el.onblur=function(){var n=parseInt(el.textContent,10);if(isNaN(n))n=+el.dataset.v;set(clamp(n,min,max));el.textContent=el.dataset.v}}
+editable($("bpm"),20,300,setBpm);editable($("bn"),1,13,setBeats);
+$("rhy").innerHTML='<option value="none">없음 (메트로놈만)</option>'+RH.map(function(r){return'<option value="'+r.id+'">'+r.n+'</option>'}).join("");
+$("rhy").value=rhy;$("clk").checked=clickOn;
+$("rhy").onchange=function(){rhy=this.value;var p=pat();if(p){setBeats(p.b);for(var i=0;i<13;i++)st[i]=1;st[0]=2;if(p.id==="six8")st[3]=2;clickOn=false}else clickOn=true;$("clk").checked=clickOn;tick=0;dots();save()};
+$("clk").onchange=function(){clickOn=this.checked;save()};
+$("vol").value=Math.round(vol*100);$("vl").textContent=Math.round(vol*100)+"%";
+setBpm(bpm);dots();
+</script>
+</body>
+</html>
