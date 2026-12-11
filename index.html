@@ -144,7 +144,7 @@ function setCat(k){
  Array.prototype.forEach.call(tabs.children,function(b){b.setAttribute("aria-selected",b.dataset.k===k)});
  render();
 }
-Object.keys(cats).forEach(function(k){var b=document.createElement("button");b.textContent=cats[k].name;b.dataset.k=k;b.setAttribute("role","tab");b.onclick=function(){setCat(k)};tabs.appendChild(b)});
+["money","len","wt","area","cook","size","tax","vol","temp"].forEach(function(k){var b=document.createElement("button");b.textContent=cats[k].name;b.dataset.k=k;b.setAttribute("role","tab");b.onclick=function(){setCat(k)};tabs.appendChild(b)});
 var rg=document.getElementById("rgrid");
 [["USD","1달러당 원"],["GBP","1파운드당 원"],["EUR","1유로당 원"],["JPY","1엔당 원"],["CNY","1위안당 원"]].forEach(function(p){
  var l=document.createElement("label");l.textContent=p[1];
