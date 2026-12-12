@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>단위·환율 변환기</title>
+<meta name="claude:search" content="환율(달러, 파운드, 유로, 엔, 위안)과 인치, 온스, 파운드, 평, 화씨 같은 단위를 원화와 한국 단위로 바꿔 주는 변환기입니다. £129.99 9.7oz 같은 글을 붙여넣으면 단위를 알아서 찾아 계산합니다. 환율은 직접 고칠 수 있습니다.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<h1>단위·환율 변환기</h1>
+<p class="sub">숫자와 단위가 섞인 글을 붙여넣으면 알아서 바꿔 줘요.</p>
+<section class="panel smart">
+  <h2 class="sec">붙여넣기</h2>
+  <textarea id="paste" placeholder="£129.99  $62.98  9.7oz  31.5in" aria-label="변환할 글 붙여넣기"></textarea>
+  <p class="hint" id="hint">통화 기호나 단위가 붙은 숫자를 찾아 한국 단위로 바꿔요. 여러 개를 한꺼번에 넣어도 돼요.</p>
+  <ul class="hits" id="hits"></ul>
+</section>
+<h2 class="sec">직접 골라서 바꾸기</h2>
+<div class="tabs" role="tablist" id="tabs"></div>
+<section class="panel" id="main">
+  <div class="inrow">
+    <input id="val" type="number" inputmode="decimal" value="100" aria-label="바꿀 값">
+    <select id="unit" aria-label="단위"></select>
+  </div>
+  <select id="ing" hidden aria-label="재료"><option value="">재료를 고르면 무게(g)도 보여줘요</option><option value="1">물</option><option value="1.03">우유</option><option value="0.53">밀가루</option><option value="0.85">설탕</option><option value="0.93">흑설탕</option><option value="0.96">버터</option><option value="1.42">꿀</option><option value="0.78">쌀</option><option value="0.92">식용유</option></select>
+  <ul class="res" id="res"></ul>
+  <div class="rates" id="rates" hidden>
+    <h2>환율 직접 수정</h2>
+    <p>원화 기준 값입니다. 2026년 12월 초 은행 고시 기준 대략값이라, 결제 전에 실제 카드사·은행 환율로 고쳐서 쓰세요. 파운드는 확인하지 못한 추정값입니다. 고친 값은 이 기기에 저장돼요.</p>
+    <div class="rgrid" id="rgrid"></div>
+  </div>
+</section>
+<section class="panel" id="sizep" hidden>
+  <select id="sztype" style="width:100%" aria-label="종류"><option value="m">남성 신발</option><option value="w">여성 신발</option><option value="t">상의 (남녀 공용)</option></select>
+  <div class="inrow" style="margin-top:8px"><input id="szin" type="number" inputmode="decimal" placeholder="내 한국 사이즈 (예: 265, 100)" style="font-size:1rem" aria-label="내 한국 사이즈"></div>
+  <div style="overflow-x:auto"><table id="sztab"></table></div>
+</section>
+<section class="panel" id="taxp" hidden>
+  <div class="rgrid">
+    <label>물품 가격<input id="tp" type="number" inputmode="decimal" value="150"></label>
+    <label>통화<select id="tc"><option>USD</option><option>GBP</option><option>EUR</option><option>JPY</option><option>CNY</option><option>KRW</option></select></label>
+    <label>국제 운임·보험<input id="tf" type="number" inputmode="decimal" value="0"></label>
+    <label>출발 국가<select id="tcn"><option value="150">미국 외 (150달러)</option><option value="200">미국 특송 (200달러)</option></select></label>
+    <label>품목<select id="ti"></select></label>
+    <label>관세율 (%)<input id="tr" type="number" step="any" inputmode="decimal" value="8"></label>
+  </div>
+  <ul class="res" id="taxres"></ul>
+</section>
+<p class="note" id="note"></p>
+<p class="note">환율 제공: <a href="https://www.exchangerate-api.com" rel="noopener">ExchangeRate-API</a></p>
+</main>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
