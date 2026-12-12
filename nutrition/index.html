@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>칼로리 분석기 · 음식 칼로리와 영양정보 검색</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="음식과 식재료 이름으로 칼로리, 탄수화물, 단백질, 지방, 당류, 식이섬유, 나트륨을 검색하고 섭취량에 맞게 계산하세요.">
+<style>
+:root{--ink:#12302d;--mute:#5e7471;--line:#dbe8e6;--acc:#0f9b8e;--acc-d:#0b7f74;--soft:#eaf7f5}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;line-height:1.6}
+main{max-width:640px;margin:0 auto;padding:36px 18px 56px}
+h1{font-size:1.9rem;margin:0 0 6px;letter-spacing:-.03em;color:var(--acc-d)}
+.sub{color:var(--mute);margin:0 0 24px}
+form{display:flex;gap:8px}
+input,button{font:inherit}
+#q{flex:1;min-width:0;padding:15px 20px;font-size:1.1rem;border:2px solid var(--line);border-radius:999px;outline:none;color:var(--ink)}
+#q:focus{border-color:var(--acc)}
+.btn{border:0;background:var(--acc);color:#fff;font-weight:700;padding:0 24px;border-radius:999px;cursor:pointer}
+.btn:hover{background:var(--acc-d)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.chips button{border:1px solid var(--line);background:#fff;color:var(--ink);padding:6px 14px;border-radius:999px;cursor:pointer}
+.chips button:hover{background:var(--soft)}
+#msg{color:var(--mute);margin:22px 0 0}
+.list{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:8px}
+.list button{width:100%;text-align:left;display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:#fff;cursor:pointer;color:var(--ink)}
+.list button:hover,.list button[aria-current="true"]{background:var(--soft);border-color:var(--acc)}
+.list .k{color:var(--acc-d);font-weight:700;white-space:nowrap}
+.badge{display:inline-block;font-size:.75rem;background:var(--soft);color:var(--acc-d);padding:1px 8px;border-radius:999px;margin-left:6px;vertical-align:middle}
+.res{margin-top:22px;border:1px solid var(--line);border-radius:22px;padding:22px}
+.res h2{margin:0;font-size:1.25rem}
+.kcal{font-size:3.4rem;font-weight:800;color:var(--acc-d);line-height:1.1;margin:8px 0 2px;letter-spacing:-.03em}
+.kcal small{font-size:1.1rem;font-weight:600;color:var(--mute);margin-left:4px}
+.basis{color:var(--mute);margin:0 0 16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}
+.card{background:var(--soft);border-radius:16px;padding:14px}
+.card span{display:block;color:var(--mute);font-size:.88rem}
+.card b{font-size:1.35rem}
+.card b i{font-style:normal;font-size:.9rem;color:var(--mute);margin-left:2px}
+.card.na b{font-size:1rem;color:var(--mute);font-weight:500}
+.amt{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:18px;padding-top:16px;border-top:1px dashed var(--line)}
+.amt input{width:110px;padding:10px 14px;font-size:1.1rem;border:2px solid var(--line);border-radius:12px;outline:none}
+.amt input:focus{border-color:var(--acc)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:8px 14px;cursor:pointer;color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--acc);color:#fff}
+.orig{color:var(--mute);font-size:.8rem;margin:2px 0 0;word-break:break-all}
+.chips.flt{margin:10px 0 0}
+.chips.flt button[aria-pressed="true"]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.note{color:var(--mute);font-size:.84rem;margin:16px 0 0}
+footer{color:var(--mute);font-size:.82rem;margin-top:30px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<h1>칼로리 분석기</h1>
+<p class="sub">음식의 칼로리와 영양정보를 간편하게 확인하세요.</p>
+
+<form id="f" role="search">
+  <input id="q" type="search" placeholder="음식이나 식재료 이름을 검색하세요" autocomplete="off" aria-label="음식 검색">
+  <button class="btn" type="submit">검색</button>
+</form>
+<div class="chips" id="chips"></div>
+<section class="res" id="res" hidden>
+  <h2 id="nm"></h2>
+  <p class="orig" id="orig"></p>
+  <div class="kcal"><span id="kc"></span></div>
+  <p class="basis" id="bs"></p>
+  <div class="cards" id="cards"></div>
+  <div class="amt">
+    <label for="amt"><b>섭취량</b></label>
+    <input id="amt" type="number" min="0" step="any" inputmode="decimal"><span id="unit"></span>
+    <div class="seg"><button id="mb" type="button" aria-pressed="false"></button><button id="ma" type="button" aria-pressed="true">내 섭취량</button></div>
+  </div>
+  <p class="note">조리 방법, 품종, 부위에 따라 실제 영양성분은 달라질 수 있어요. 참고용으로 쓰세요.</p>
+</section>
+<p id="msg" aria-live="polite">영양 데이터를 불러오는 중이에요…</p>
+<div class="chips flt" id="flt"></div>
+<ul class="list" id="list"></ul>
+
+<footer id="src"></footer>
+</main>
+<script>
+var $=function(i){return document.getElementById(i)};
+var EX=["닭가슴살","계란","삼겹살","현미밥","고구마","바나나","두부","우유"];
+// 검색을 편하게 하는 별칭 (영양 수치가 아니라 검색어만 연결해요). 단어 묶음 안의 단어가 모두 들어간 식품을 찾아요.
+var ALIAS={"닭가슴살":[["닭고기","가슴"]],"닭다리":[["닭고기","다리"]],"닭날개":[["닭고기","날개"]],"닭봉":[["닭고기","날개"]],
+"계란":[["달걀"]],"계란흰자":[["달걀","난백"]],"달걀흰자":[["달걀","난백"]],"계란노른자":[["달걀","난황"]],"달걀노른자":[["달걀","난황"]],
+"소고기":[["쇠고기"]],"쇠고기":[["소고기"]],"현미밥":[["현미","밥"]]};
+var NUT=[["탄수화물","g",1],["단백질","g",2],["지방","g",3],["당류","g",4],["식이섬유","g",5],["나트륨","mg",6]];
+var STATES=["생것","삶은것","구운것","볶은것","튀긴것","찐것","데친것","말린것","절인것","훈제","익힌것","지은것"];
+var LABELS=["생것","삶은 것","구운 것","볶은 것","튀긴 것","찐 것","데친 것","말린 것","절인 것","훈제","익힌 것","지은 것"];
+var D=null,F=[],R=[],cur=null,mode="amt",flt="",fuzzy=false;
+function norm(s){return s.replace(/[\s,_()\/·.\-]/g,"").toLowerCase()}
+function esc(s){return s.replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function fmt(n,dec){if(n===null||n===undefined)return null;var d=dec===0||n>=100?0:1;return n.toLocaleString("ko-KR",{maximumFractionDigits:d})}
+function parse(n){var sg=n.split("_").map(function(x){return x.trim()}),last=sg[sg.length-1],k=norm(last),st="",ex="";
+ if(sg.length>1)for(var i=0;i<STATES.length;i++)if(k.indexOf(STATES[i])===0){st=LABELS[i];var m=last.match(/\(([^)]*)\)/);ex=m?m[1]:"";sg.pop();break}
+ return{t:sg.join(" · "),s:st,d:ex}}
+function badge(f){return f.s?'<span class="badge">'+esc(f.s+(f.d?" ("+f.d+")":""))+'</span>':""}
+function match(ss){return F.filter(function(f){return ss.some(function(ts){return ts.every(function(t){return f.k.indexOf(t)>-1})})})}
+function search(q){fuzzy=false;var qn=norm(q);if(!qn)return[];
+ var ss=[q.trim().split(/\s+/).map(norm).filter(Boolean)];(ALIAS[qn]||[]).forEach(function(a){ss.push(a.map(norm))});
+ var r=match(ss);
+ if(!r.length&&qn.length>2){ // 못 찾으면 단어를 둘로 나눠서 찾아봐요 (예: 닭가슴살 → 닭 + 가슴)
+  for(var i=1;i<qn.length-1&&!r.length;i++){var a=qn.slice(0,i),b=qn.slice(i),vs=[[a,b]];if(/살$/.test(b)&&b.length>2)vs.push([a,b.slice(0,-1)]);r=match(vs)}
+  fuzzy=r.length>0}
+ r.sort(function(x,y){var o=function(f){return[f.k.indexOf(qn)===0?0:1,f.s==="생것"?0:f.s?1:2,f.n.length]},a=o(x),b=o(y);return a[0]-b[0]||a[1]-b[1]||a[2]-b[2]});return r}
+function drawList(){var L=R.filter(function(f){return !flt||f.s===flt}),ss=[];
+ R.forEach(function(f){if(f.s&&ss.indexOf(f.s)<0)ss.push(f.s)});ss.sort(function(a,b){return LABELS.indexOf(a)-LABELS.indexOf(b)});
+ $("flt").innerHTML=ss.length>1?['<button type="button" data-s="" aria-pressed="'+!flt+'">전체</button>'].concat(ss.map(function(s){return'<button type="button" data-s="'+s+'" aria-pressed="'+(flt===s)+'">'+s+'</button>'})).join(""):"";
+ if(R.length)$("msg").textContent=(fuzzy?"비슷한 결과를 보여줘요 · ":"")+"검색 결과 "+L.length+"개"+(L.length>40?" (위쪽 40개만 보여줘요)":"");
+ $("list").innerHTML=L.slice(0,40).map(function(f,i){return'<li><button type="button" data-i="'+i+'"'+(f===cur?' aria-current="true"':"")+'><span>'+esc(f.t)+badge(f)+'</span><span class="k">'+(fmt(f.v[0])===null?"정보 없음":fmt(f.v[0])+" kcal")+'</span></button></li>'}).join("");$("list").L=L}
+function run(){var q=$("q").value;if(!D)return;cur=null;flt="";$("res").hidden=true;
+ if(!q.trim()){R=[];drawList();$("msg").textContent="음식 이름을 입력해 보세요.";return}
+ R=search(q);drawList();
+ if(!R.length){$("msg").textContent="'"+q.trim()+"'에 대한 검색 결과가 없어요. 다른 이름으로 검색해 보세요.";return}
+ if(R.length===1)show(R[0])}
+function show(f){cur=f;mode="amt";$("amt").value=f.b;$("unit").textContent=f.u;$("mb").textContent=f.b+f.u+" 기준";
+ Array.prototype.forEach.call($("list").querySelectorAll("button"),function(b){b.setAttribute("aria-current",$("list").L[+b.dataset.i]===f)});
+ $("res").hidden=false;draw();$("res").scrollIntoView({behavior:"smooth",block:"start"})}
+function draw(){var f=cur;if(!f)return;var a=parseFloat($("amt").value),amt=mode==="base"||!(a>=0)?f.b:a,k=amt/f.b;
+ $("mb").setAttribute("aria-pressed",mode==="base");$("ma").setAttribute("aria-pressed",mode!=="base");
+ $("nm").innerHTML=esc(f.t)+badge(f);$("orig").textContent="식품명: "+f.n;
+ var kc=f.v[0]===null?null:f.v[0]*k;$("kc").innerHTML=kc===null?"정보 없음":fmt(kc,0)+"<small>kcal</small>";
+ $("bs").textContent=(mode==="base"?"":"섭취량 ")+amt.toLocaleString("ko-KR")+f.u+" 기준";
+ $("cards").innerHTML=NUT.map(function(n){var v=f.v[n[2]],x=v===null?null:fmt(v*k,n[1]==="mg"?0:1);return x===null?'<div class="card na"><span>'+n[0]+'</span><b>정보 없음</b></div>':'<div class="card"><span>'+n[0]+'</span><b>'+x+'<i>'+n[1]+'</i></b></div>'}).join("");
+ $("src").textContent="데이터 출처: "+(f.src||D.source)+" · 기준일 "+D.built}
+$("f").onsubmit=function(e){e.preventDefault();run()};
+var tm;$("q").oninput=function(){clearTimeout(tm);tm=setTimeout(run,180)};
+$("list").onclick=function(e){var b=e.target.closest("button");if(b)show(this.L[+b.dataset.i])};
+$("flt").onclick=function(e){var b=e.target.closest("button");if(b){flt=b.dataset.s;drawList()}};
+$("amt").oninput=function(){mode="amt";draw()};
+$("mb").onclick=function(){mode="base";draw()};$("ma").onclick=function(){mode="amt";draw()};
+$("chips").innerHTML=EX.map(function(x){return'<button type="button">'+x+'</button>'}).join("");
+$("chips").onclick=function(e){if(e.target.tagName==="BUTTON"){$("q").value=e.target.textContent;run()}};
+fetch("foods.json").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){D=d;
+ F=d.foods.map(function(a){var p=parse(a[0]);return{n:a[0],t:p.t,s:p.s,d:p.d,b:a[1],u:a[2],v:a.slice(3,10),src:a[10],k:norm(a[0])}});
+ $("msg").textContent="음식 이름을 입력해 보세요. ("+F.length.toLocaleString("ko-KR")+"개 식품)";$("src").textContent="데이터 출처: "+d.source+" · 기준일 "+d.built;
+ if($("q").value)run()}).catch(function(){$("msg").textContent="영양 데이터(foods.json)를 불러오지 못했어요. 운영자는 foods.json이 같은 폴더에 있는지 확인해 주세요."});
+</script>
+</body>
+</html>
