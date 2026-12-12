@@ -20,10 +20,14 @@ button,select{font:inherit;color:var(--text);background:var(--panel);border:1px 
 button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
 :focus-visible{outline:2px solid var(--text);outline-offset:2px}
 h2{font-size:16px;margin:24px 0 10px;color:var(--mute);font-weight:600}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
-.card{display:block;text-decoration:none;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.card{display:block;text-decoration:none;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .card:hover{border-color:var(--mute)}
-.t{font-weight:700;font-size:16px}.o{color:var(--mute);font-size:12px;margin-top:2px}
+.ci{padding:10px 12px 12px}
+.cv{position:relative;aspect-ratio:2/3;display:flex;align-items:flex-end;padding:10px;color:#fff;overflow:hidden}
+.cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+.cv span{position:relative;font-weight:700;font-size:17px;line-height:1.25;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+.t{font-weight:700;font-size:15px}.o{color:var(--mute);font-size:12px;margin-top:2px}
 .m{color:var(--mute);font-size:13px;margin-top:8px}
 .r{font-size:13px;margin-top:8px}
 .b{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:1px 7px;font-size:12px;margin:8px 4px 0 0;color:var(--acc)}
@@ -40,7 +44,7 @@ footer{max-width:1080px;margin:0 auto;padding:0 16px 32px;color:var(--mute);font
 <body>
 <header><div class="hd"><a class="logo" href="#/">오늘 뭐 볼까 <span style="color:var(--mute);font-weight:400;font-size:13px">넷플릭스 가볍게 고르기</span></a><input id="q" type="search" placeholder="제목 검색 (한글·원제)" aria-label="제목 검색"></div></header>
 <main id="view"></main>
-<footer>이 사이트는 평점·순위를 제공하는 사이트가 아니라, 넷플릭스에서 볼 만한 작품을 가볍게 골라보는 참고용 페이지입니다. 추천은 재미로만 봐주세요. 외부 평점 사이트와 OTT는 링크로만 연결하며, 각 서비스와 제휴·후원 관계가 없습니다. 넷플릭스, 각 시상식의 명칭과 상표는 각 소유자·주최 기관에 있습니다. 현재 데이터는 샘플이며 OTT 제공 여부는 변동될 수 있습니다.</footer>
+<footer>이 사이트는 평점·순위를 제공하는 사이트가 아니라, 넷플릭스에서 볼 만한 작품을 가볍게 골라보는 참고용 페이지입니다. 추천은 재미로만 봐주세요. 포스터 이미지가 표시되는 경우 저작권은 각 권리자에게 있으며, 삭제 요청이 있으면 즉시 내립니다. 외부 평점 사이트와 OTT는 링크로만 연결하며, 각 서비스와 제휴·후원 관계가 없습니다. 넷플릭스, 각 시상식의 명칭과 상표는 각 소유자·주최 기관에 있습니다. 현재 데이터는 샘플이며 OTT 제공 여부는 변동될 수 있습니다.</footer>
 <script src="content.js"></script>
 <script>
 (function(){
@@ -75,11 +79,16 @@ footer{max-width:1080px;margin:0 auto;padding:0 16px 32px;color:var(--mute);font
     if(F.q&&(w.title+' '+w.orig).toLowerCase().indexOf(F.q.toLowerCase())<0)return false;
     return true;
   }
+  function cover(w){ // poster가 있으면 이미지, 없거나 로딩 실패하면 자체 제작 표지(제목 텍스트)
+    var hh=0,i;for(i=0;i<w.id.length;i++)hh=(hh*31+w.id.charCodeAt(i))%360;
+    return '<div class="cv" style="background:linear-gradient(160deg,hsl('+hh+',45%,30%),hsl('+((hh+45)%360)+',50%,15%))">'+
+      (w.poster?'<img loading="lazy" alt="'+esc(w.title)+' 포스터" src="'+esc(w.poster)+'" onerror="this.remove()">':'')+'<span>'+esc(w.title)+'</span></div>';
+  }
   function card(w){
-    return '<a class="card" href="#/w/'+esc(w.id)+'"><div class="t">'+esc(w.title)+'</div><div class="o">'+esc(w.orig)+'</div>'+
+    return '<a class="card" href="#/w/'+esc(w.id)+'">'+cover(w)+'<div class="ci"><div class="t">'+esc(w.title)+'</div><div class="o">'+esc(w.orig)+'</div>'+
       '<div class="m">'+T[w.type]+' · '+w.year+' · '+esc(w.genres.join('/'))+'</div>'+
       '<div class="r">'+esc(reasons(w)[0])+'</div>'+(aw(w).length?'<span class="b" style="color:#f5c542">수상</span>':'')+
-      w.providers.map(function(p){return '<span class="b">'+esc(P[p]||p)+'</span>'}).join('')+'</a>';
+      w.providers.map(function(p){return '<span class="b">'+esc(P[p]||p)+'</span>'}).join('')+'</div></a>';
   }
   function picks(){ // 오늘의 추천: 날짜 기준으로 고정 선택 (하루 동안 동일)
     var d=Math.floor(Date.now()/864e5),n=C.length,out=[],i=0;
@@ -107,12 +116,14 @@ footer{max-width:1080px;margin:0 auto;padding:0 16px 32px;color:var(--mute);font
     var md=document.querySelector('meta[name=description]');
     if(md)md.setAttribute('content',w.title+'('+w.orig+', '+w.year+') '+T[w.type]+' · '+w.genres.join(', ')+' — 외부 평점 사이트와 OTT로 바로 확인하세요.');
     var q=encodeURIComponent(w.orig),k=encodeURIComponent(w.title),L=[];
-    L.push(['IMDb에서 확인','https://www.imdb.com/find/?s=tt&q='+q]);
-    L.push(['Rotten Tomatoes에서 확인','https://www.rottentomatoes.com/search?search='+q]);
-    if(w.type!=='drama')L.push(['Letterboxd에서 확인','https://letterboxd.com/search/'+q+'/']);
-    L.push(['왓챠피디아에서 확인','https://pedia.watcha.com/ko-KR/search?query='+k]);
-    if(w.providers.indexOf('netflix')>-1)L.push(['넷플릭스에서 검색','https://www.netflix.com/search?q='+k]);
-    view.innerHTML='<div class="d"><a href="#/">← 목록으로</a><h1>'+esc(w.title)+'</h1><div class="o">'+esc(w.orig)+'</div>'+
+    var K=w.links||{};
+    function ok(v,re){return v&&re.test(v)}
+    L.push(ok(K.imdb,/^tt\d+$/)?['IMDb에서 보기','https://www.imdb.com/title/'+K.imdb+'/']:['IMDb에서 검색','https://www.imdb.com/find/?s=tt&q='+q]);
+    L.push(ok(K.rt,/^[A-Za-z0-9_\/-]+$/)?['로튼토마토에서 보기','https://www.rottentomatoes.com/'+K.rt]:['로튼토마토에서 검색','https://www.rottentomatoes.com/search?search='+q]);
+    if(w.type!=='drama')L.push(ok(K.lb,/^[a-z0-9-]+$/)?['Letterboxd에서 보기','https://letterboxd.com/film/'+K.lb+'/']:['Letterboxd에서 검색','https://letterboxd.com/search/'+q+'/']);
+    L.push(ok(K.watcha,/^[A-Za-z0-9]+$/)?['왓챠피디아에서 보기','https://pedia.watcha.com/ko-KR/contents/'+K.watcha]:['왓챠피디아에서 검색','https://pedia.watcha.com/ko-KR/search?query='+k]);
+    if(w.providers.indexOf('netflix')>-1)L.push(ok(K.nf,/^\d+$/)?['넷플릭스에서 보기','https://www.netflix.com/title/'+K.nf]:['넷플릭스에서 검색','https://www.netflix.com/search?q='+k]);
+    view.innerHTML='<div class="d"><a href="#/">← 목록으로</a><div style="width:180px;margin-top:12px;border-radius:12px;overflow:hidden">'+cover(w)+'</div><h1>'+esc(w.title)+'</h1><div class="o">'+esc(w.orig)+'</div>'+
       '<div class="m">'+T[w.type]+' · '+w.year+' · '+esc(w.genres.join('/'))+(w.country&&CN[w.country]?' · '+CN[w.country]:'')+'</div>'+
       (w.note?'<p>'+esc(w.note)+'</p>':'')+
       '<h2>추천 이유</h2><ul>'+reasons(w).map(function(r){return '<li>'+esc(r)+'</li>'}).join('')+'</ul>'+
@@ -120,7 +131,7 @@ footer{max-width:1080px;margin:0 auto;padding:0 16px 32px;color:var(--mute);font
       '<h2>볼 수 있는 곳</h2><div>'+(w.providers.length?w.providers.map(function(p){return '<span class="b">'+esc(P[p]||p)+'</span>'}).join(''):'<span class="o">제공처 정보 없음</span>')+'</div>'+
       '<div class="fine">'+(w.checked?'제공처 확인일: '+esc(w.checked)+'. ':'확인일 미입력. ')+'OTT 제공 여부는 수시로 바뀔 수 있어요.</div>'+
       '<h2>평점·리뷰 확인 (외부 사이트로 이동)</h2><div class="links">'+L.map(function(x){return '<a href="'+x[1]+'" target="_blank" rel="noopener noreferrer">'+esc(x[0])+'</a>'}).join('')+'</div>'+
-      '<div class="fine">위 링크는 각 사이트의 검색 결과로 연결됩니다. 이 사이트는 해당 사이트의 평점이나 리뷰를 복사하지 않으며, 공식 정보가 아닙니다.</div></div>';
+      '<div class="fine">‘보기’는 해당 작품 페이지로, ‘검색’은 각 사이트의 검색 결과로 연결됩니다. 이 사이트는 해당 사이트의 평점이나 리뷰를 복사하지 않으며, 공식 정보가 아닙니다.</div></div>';
     window.scrollTo(0,0);
   }
   function route(){

@@ -1,5 +1,9 @@
 // 작품 데이터 (샘플). 항목을 복사해서 추가하면 됩니다.
 // 현재는 넷플릭스 작품만 다룹니다.
+// poster: 포스터 이미지 주소 또는 파일 경로(예: "posters/squid-game.jpg"). 없으면 자체 제작 표지가 나옵니다.
+// links: 작품 페이지로 바로 연결할 ID. 있는 것만 채우면 되고, 비워두면 검색 링크로 연결됩니다.
+//   imdb:"tt로 시작하는 번호"  nf:"넷플릭스 주소 끝 숫자"  rt:"tv/squid_game 또는 m/roma"  lb:"영화 슬러그"  watcha:"왓챠피디아 콘텐츠 ID"
+//   예) links:{imdb:"tt0000000",nf:"00000000"}
 // awards: 수상 정보. 공식 페이지에서 직접 확인한 뒤 checked에 확인 날짜(예: "2026-12-13")와 url(공식 페이지)을 채우면 그때부터 화면에 표시됩니다.
 //         checked가 비어 있으면 화면에 나오지 않습니다. (수상만 입력, 후보 지명은 입력하지 않기)
 // type: movie | drama | animation / providers: netflix, disney, tving, wavve, coupang
