@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>내 나이, 한국에서 몇 번째? · 나이 순위 계산기</title>
+<meta name="description" content="생일만 넣으면 대한민국에서 내가 몇 번째로 나이가 많은지, 나와 같은 나이는 몇 명인지 추정해 보여줘요.">
+<style>
+:root{--bg:#14171c;--panel:#1c2027;--line:#2b313b;--text:#e8ebf0;--mute:#8b93a1;--acc:#3ddc97}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif}
+main{max-width:640px;margin:0 auto;padding:28px 16px 40px}
+h1{font-size:24px;margin:0 0 6px}.sub{color:var(--mute);font-size:14px;margin:0 0 20px}
+.f{display:flex;gap:8px}
+input,button{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:12px;min-height:52px;padding:0 14px}
+input{flex:1}button{cursor:pointer;background:var(--acc);color:#07281a;border-color:var(--acc);font-weight:700;padding:0 20px}
+:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+.err{color:#ff6b57;margin-top:12px;font-size:14px}
+.big{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px 18px;margin-top:20px;text-align:center}
+.big b{display:block;font-size:34px;color:var(--acc);margin:6px 0}
+.big span{color:var(--mute);font-size:14px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.c{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.c small{color:var(--mute);display:block;font-size:12px}.c b{font-size:18px;display:block;margin-top:4px}
+.c.w{grid-column:1/-1}
+.tag{font-size:11px;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:0 6px;margin-left:6px}
+.cp{margin-top:14px;width:100%;background:var(--panel);color:var(--text);border-color:var(--line);font-weight:400}
+.fine{color:var(--mute);font-size:12px;line-height:1.7;margin-top:28px;border-top:1px solid var(--line);padding-top:16px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <h1>내 나이, 한국에서 몇 번째?</h1>
+  <p class="sub">생일을 넣으면 한국에서 내가 몇 번째로 나이가 많은지 추정해 드려요. 입력한 생일은 저장·전송되지 않아요.</p>
+  <div class="f"><input type="date" id="bd" aria-label="생년월일" min="1900-01-01"><button id="go">보기</button></div>
+  <div class="err" id="err" hidden></div>
+  <div id="out" hidden>
+    <div class="big"><span id="l1"></span><b id="v1"></b><span id="l2"></span></div>
+    <div class="g" id="grid"></div>
+    <button class="cp" id="cp">결과 복사하기</button>
+  </div>
+  <div class="fine" id="fine"></div>
+</main>
+<script src="data.js"></script>
+<script>
+(function(){
+  var P=window.POP,T=P.T,M=P.M,F=P.F,B=new Date(P.base[0],P.base[1]-1,P.base[2]),DAY=864e5;
+  var TOTAL=T.reduce(function(a,b){return a+b},0);
+  var $=function(i){return document.getElementById(i)};
+  function n(x){return Math.round(x).toLocaleString('ko-KR')}
+  function man(x){x=Math.round(x);return x>=1e4?'약 '+Math.round(x/1e4).toLocaleString('ko-KR')+'만':n(x)}
+  function ageAt(b,at){var a=at.getFullYear()-b.getFullYear(),m=at.getMonth()-b.getMonth();if(m<0||(m===0&&at.getDate()<b.getDate()))a--;return a}
+  function calc(str){
+    var p=(str||'').split('-');if(p.length!==3)return {error:'생일을 입력해 주세요.'};
+    var b=new Date(+p[0],+p[1]-1,+p[2]);
+    if(isNaN(b)||b.getMonth()!==+p[1]-1)return {error:'올바른 날짜가 아니에요.'};
+    if(b>B)return {error:'통계 기준일('+P.label+') 이후에 태어난 날짜는 아직 통계에 없어요.'};
+    var a=ageAt(b,B);if(a<0||a>120)return {error:'계산할 수 없는 날짜예요.'};
+    var idx=Math.min(a,100),older=0,i;
+    for(i=idx+1;i<T.length;i++)older+=T[i];
+    var frac=0;
+    if(a<100){ // 같은 나이 안에서는 생일이 고르게 분포한다고 가정한 추정
+      var s=new Date(B.getFullYear()-(a+1),B.getMonth(),B.getDate()+1),e=new Date(B.getFullYear()-a,B.getMonth(),B.getDate());
+      frac=Math.min(1,Math.max(0,(b-s)/DAY/(((e-s)/DAY)+1)));
+    }
+    older+=T[idx]*frac;
+    var order=[];for(i=0;i<100;i++)order.push(i);
+    order.sort(function(x,y){return T[y]-T[x]});
+    var top=order[0];
+    var now=new Date(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+    var lived=Math.round((t0-b)/DAY),nb=new Date(t0.getFullYear(),b.getMonth(),b.getDate());
+    if(nb<t0)nb=new Date(t0.getFullYear()+1,b.getMonth(),b.getDate());
+    return {age:a,idx:idx,rank:Math.round(older)+1,older:older,younger:Math.max(0,TOTAL-older-1),
+      topPct:older/TOTAL*100,same:T[idx],male:M[idx],female:F[idx],hundred:a>=100,
+      popRank:a<100?order.indexOf(a)+1:null,top:top,topN:T[top],
+      dow:'일월화수목금토'[b.getDay()],lived:lived,dday:Math.round((nb-t0)/DAY),
+      b10k:new Date(b.getTime()+9999*DAY)};
+  }
+  function render(r){
+    var rows=[];
+    if(r.hundred){
+      $('l1').textContent='기준일 만 100세 이상';$('v1').textContent='약 '+n(r.same)+'명 중 한 분';
+      $('l2').textContent='100세 이상은 한 묶음으로만 공개돼서 순위는 계산하지 않아요';
+    }else{
+      $('l1').textContent='한국에서 나이가 많은 순서로';$('v1').textContent=man(r.rank)+' 번째';
+      $('l2').textContent='나보다 나이 많은 사람 '+man(r.older)+' 명 · 상위 '+r.topPct.toFixed(1)+'% (추정)';
+    }
+    rows.push(['나보다 어린 사람',man(r.younger)+' 명 (추정)','']);
+    rows.push(['나와 같은 만 '+r.age+'세',n(r.same)+'명','전체의 '+(r.same/TOTAL*100).toFixed(2)+'%']);
+    rows.push(['같은 나이 남성 / 여성',n(r.male)+' / '+n(r.female),'']);
+    if(r.popRank)rows.push(['인구가 많은 나이 순위',r.popRank+'위 / 100','가장 많은 나이는 만 '+r.top+'세 ('+man(r.topN)+'명)']);
+    rows.push(['태어난 요일',r.dow+'요일','']);
+    rows.push(['오늘까지 살아온 날',n(r.lived)+'일','다음 생일까지 D-'+r.dday]);
+    var d=r.b10k;rows.push(['만 일(10,000일) 기념일',d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate(),d>new Date()?'아직 안 지났어요':'이미 지났어요']);
+    $('grid').innerHTML=rows.map(function(x,i){return '<div class="c'+(i===rows.length-1&&rows.length%2?' w':'')+'"><small>'+x[0]+'</small><b>'+x[1]+'</b>'+(x[2]?'<small>'+x[2]+'</small>':'')+'</div>'}).join('');
+    $('out').hidden=false;
+    $('cp').onclick=function(){
+      var t='내 나이, 한국에서 몇 번째? → '+$('v1').textContent+' ('+$('l2').textContent+')';
+      if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){$('cp').textContent='복사했어요'},function(){});
+    };
+  }
+  function run(){
+    var r=calc($('bd').value);
+    $('err').hidden=!r.error;$('err').textContent=r.error||'';
+    if(r.error){$('out').hidden=true;return}
+    $('cp').textContent='결과 복사하기';render(r);
+  }
+  $('go').onclick=run;$('bd').addEventListener('keydown',function(e){if(e.key==='Enter')run()});
+  $('bd').max=P.base[0]+'-'+('0'+P.base[1]).slice(-2)+'-'+('0'+P.base[2]).slice(-2);
+  $('fine').innerHTML='데이터: 행정안전부 「지역별 연령별 주민등록 인구현황」('+P.label+' 기준, 공공데이터포털). 이 사이트는 행정안전부와 관련이 없으며 공식 통계 조회 서비스가 아니에요. 주민등록 인구는 재외국민을 포함하고 국내 거소 외국인은 제외하며, 통계청 인구총조사와 값이 달라요. 연령은 주민등록 기준 연령이고, 같은 나이 안에서의 순서는 생일이 고르게 분포한다고 가정한 <b>추정치</b>예요. 재미로만 봐주세요.';
+  window.calcStats=calc;
+})();
+</script>
+</body>
+</html>
