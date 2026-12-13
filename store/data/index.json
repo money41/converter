@@ -1,0 +1,82 @@
+[
+ {
+  "sido": "강원특별자치도",
+  "file": "sido_00.json",
+  "dongs": 188
+ },
+ {
+  "sido": "경기도",
+  "file": "sido_01.json",
+  "dongs": 602
+ },
+ {
+  "sido": "경상남도",
+  "file": "sido_02.json",
+  "dongs": 305
+ },
+ {
+  "sido": "경상북도",
+  "file": "sido_03.json",
+  "dongs": 321
+ },
+ {
+  "sido": "대구광역시",
+  "file": "sido_04.json",
+  "dongs": 150
+ },
+ {
+  "sido": "대전광역시",
+  "file": "sido_05.json",
+  "dongs": 82
+ },
+ {
+  "sido": "부산광역시",
+  "file": "sido_06.json",
+  "dongs": 206
+ },
+ {
+  "sido": "서울특별시",
+  "file": "sido_07.json",
+  "dongs": 427
+ },
+ {
+  "sido": "세종특별자치시",
+  "file": "sido_08.json",
+  "dongs": 24
+ },
+ {
+  "sido": "울산광역시",
+  "file": "sido_09.json",
+  "dongs": 55
+ },
+ {
+  "sido": "인천광역시",
+  "file": "sido_10.json",
+  "dongs": 158
+ },
+ {
+  "sido": "전남광주통합특별시",
+  "file": "sido_11.json",
+  "dongs": 393
+ },
+ {
+  "sido": "전북특별자치도",
+  "file": "sido_12.json",
+  "dongs": 243
+ },
+ {
+  "sido": "제주특별자치도",
+  "file": "sido_13.json",
+  "dongs": 43
+ },
+ {
+  "sido": "충청남도",
+  "file": "sido_14.json",
+  "dongs": 208
+ },
+ {
+  "sido": "충청북도",
+  "file": "sido_15.json",
+  "dongs": 153
+ }
+]

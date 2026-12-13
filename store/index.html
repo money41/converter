@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>우리 동네에 가게는 몇 개일까?</title>
+<style>
+:root{color-scheme:light dark;--bg:#eef2f6;--fg:#0f1b2d;--card:#fff;--sign:#ffcf33;--blue:#1f4fd8;--mut:#5b6b80;--line:#d5dce6}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1420;--fg:#eef2f8;--card:#17212f;--mut:#9aabc0;--line:#2a3a4f;--blue:#6c93ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:28px 16px 48px}
+h1{font-size:clamp(22px,6vw,36px);line-height:1.3;margin:0 0 6px;font-weight:800}
+h1 b{background:var(--sign);color:#111;padding:0 .25em;border-radius:6px}
+h2{font-size:20px;margin:4px 0 12px}
+h3{font-size:16px;margin:0 0 8px}
+.sub{color:var(--mut);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+select,input{flex:1;min-width:120px;padding:11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font:inherit}
+input.wide{width:100%;margin-bottom:10px}
+button{flex:1;padding:12px;border:0;border-radius:8px;background:var(--blue);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+button.alt{background:transparent;color:var(--blue);border:2px solid var(--blue)}
+:focus-visible{outline:3px solid var(--sign);outline-offset:2px}
+.plate{display:inline-block;background:var(--sign);color:#111;font-weight:900;font-size:clamp(56px,16vw,88px);line-height:1;padding:.12em .25em;border-radius:12px;border:4px solid #111}
+.plate small{font-size:.3em;margin-left:.15em}
+.badge{display:inline-block;margin-top:8px;padding:3px 12px;border-radius:99px;background:var(--fg);color:var(--bg);font-weight:700}
+.bar{display:grid;grid-template-columns:9em 1fr 3.2em;gap:8px;align-items:center;font-size:14px;margin:4px 0}
+.bar i{height:10px;background:var(--blue);border-radius:5px}
+.bar b{text-align:right}
+ul{padding-left:1.2em;margin:12px 0}
+.mut,footer{color:var(--mut);font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chips button{flex:none;padding:6px 14px;border-radius:99px;background:transparent;color:var(--fg);border:1px solid var(--line);font-weight:500}
+.chips button:hover{border-color:var(--blue);color:var(--blue)}
+#prof,#sim,#quiz,#vs{min-width:calc(50% - 8px)}
+details>summary{cursor:pointer;font-weight:700;padding:6px 0}
+#all{margin-bottom:12px;border-top:1px solid var(--line);padding-top:6px}
+#allbox details{margin-left:8px}
+ol{padding-left:1.4em;margin:10px 0}
+@media(max-width:420px){.bar{grid-template-columns:7em 1fr 3em}}
+.l2{white-space:nowrap}
+h2.sec{font-size:17px;margin:0 0 10px}
+#all{border-top:0;padding-top:0;margin-bottom:12px}
+#all>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;padding:11px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:15px}
+#all>summary::-webkit-details-marker{display:none}
+#all>summary::after{content:"펼치기 ▾";color:var(--blue);font-weight:700}
+#all[open]>summary::after{content:"접기 ▴"}
+#allbox{margin-top:8px;padding:2px 12px;border:1px solid var(--line);border-radius:8px}
+#allbox>details{margin:0;padding:6px 0;border-bottom:1px solid var(--line)}
+#allbox>details:last-child{border-bottom:0}
+#allbox>details>summary{font-size:15px}
+#allbox p.mut{font-weight:600}
+.hbtn{flex:none;padding:8px 16px;font-size:14px}
+.hintbox{background:var(--sign);color:#111;padding:10px 14px;border-radius:8px;font-weight:700;margin:0}
+.tabs{display:flex;gap:4px;margin-top:4px}
+.tabs button{flex:1;padding:11px 4px;border:1px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0;background:var(--bg);color:var(--mut);font-size:15px}
+.tabs button.on{background:var(--sign);color:#111;border:2px solid #111;border-bottom:0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:0 0 14px 14px;padding:18px;margin-bottom:16px}
+.panel[hidden]{display:none}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.seg button{flex:1 1 auto;background:transparent;color:var(--blue);border:2px solid var(--blue)}
+.seg button.on{background:var(--blue);color:#fff}
+.seg button.on::before{content:"✓ "}
+</style>
+</head>
+<body>
+<main>
+<h1>우리 동네에<br><span class="l2"><b id="rot">치킨</b><span id="jo">은</span> 몇 개일까?</span></h1>
+<p class="sub">전국 상가 275만 곳으로 알아보는 동네 가게 통계</p>
+<section class="card">
+  <h2 class="sec">어느 동네야?</h2>
+  <div class="row" style="margin:0"><select id="sido" aria-label="시도"></select><select id="sg" aria-label="시군구"></select><select id="dong" aria-label="행정동"></select></div>
+</section>
+<nav class="tabs" id="tabs">
+  <button class="on" data-t="find">찾아보기</button><button data-t="ana">창업분석</button><button data-t="quiz">퀴즈</button><button data-t="rank">전국 랭킹</button>
+</nav>
+<div class="panel" id="p-find">
+  <input id="cat" class="wide" placeholder="업종 입력 (예: 치킨, 헤어, ㅊㅋ)" aria-label="업종" autocomplete="off">
+  <p class="mut" id="sugt" style="margin:0 0 6px">자주 찾는 업종</p><div class="chips" id="sug"></div>
+  <details id="all"><summary>전체 업종 둘러보기 (247개)</summary><div id="allbox"></div></details>
+  <button id="look" style="width:100%">바로 보기</button>
+  <p class="mut" style="margin:10px 0 0"><a href="#" id="rnd">이 시도에서 아무 동네나 구경하기</a></p>
+</div>
+<div class="panel" id="p-ana" hidden>
+  <p class="mut" style="margin:0 0 8px">고른 동네를 어떻게 볼까?</p>
+  <div class="seg"><button id="prof">동네 프로필</button><button id="sim">창업 시뮬레이터</button></div>
+  <p class="mut" style="margin:0">찾아보기 탭에서 업종을 입력해 두면 창업 시뮬레이터가 그 업종도 같이 체크해줘.</p>
+</div>
+<div class="panel" id="p-quiz" hidden>
+  <p class="mut" style="margin:0 0 8px">어떤 퀴즈를 풀래? 고른 동네로 문제가 나와.</p>
+  <div class="seg" style="margin:0"><button id="quiz">5문제 도전</button><button id="vs">많은 쪽 맞히기</button></div>
+</div>
+<div class="panel" id="p-rank" hidden>
+  <p class="mut" style="margin:0 0 8px">어떤 랭킹을 볼래?</p>
+  <div class="seg" id="rkseg"><button data-rt="most">업종이 가장 많은 동네</button><button data-rt="share">업종 비중이 높은 동네</button><button data-rt="low">업종이 거의 없는 시군구</button><button data-rt="diverse">업종이 가장 다양한 동네</button><button data-rt="big">가게가 가장 많은 동네</button></div>
+  <input id="cat2" class="wide" placeholder="업종 (앞의 세 랭킹에 필요, 예: 카페)" autocomplete="off">
+  <div class="row" style="margin:0"><select id="rf" aria-label="범위"><option value="all">읍·면·동 전체</option><option value="dong">동만</option><option value="eup">읍·면만</option></select></div>
+</div>
+<section id="out"></section>
+<footer>
+  출처: 소상공인시장진흥공단 상가(상권)정보 (2026년 9월 파일, 영업 중으로 등록된 업소 기준).<br>
+  행정동 경계 기준의 참고 수치야. 분기마다 갱신돼서 최근 개업·폐업은 반영이 늦을 수 있고, 프랜차이즈 여부는 구분하지 않아.<br>화면 버전 1213-f
+</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const FUN=["I21006","I21201","G20405","S20701","G21501","L10203","I21007","P10501","R10407","S20703","P10603","R10307","Q10210","M11101","I20201","I21001","I20111","I21003","I21103","I20103","I20109","I21008","R10406","G21301","R10310","R10309","S20901","G21901","S20302","P10601"];
+let cats=[],byCode={},byName={},idx=[],rows=[],N=0,D=0,Q=null;
+const josa=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-44032;return c>=0&&c<11172&&c%28?a:b};
+const load=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()});
+const pct=v=>(v*100).toFixed(v<.01?2:1);
+
+async function init(){
+  try{[cats,idx]=await Promise.all([load("data/categories.json"),load("data/index.json")])}
+  catch(e){$("#out").innerHTML='<div class="card">데이터를 못 불러왔어. data 폴더가 index.html 옆에 있는지, 터미널에서 <b>python -m http.server 8000</b> 실행 후 localhost:8000으로 열었는지 확인해줘.</div>';return}
+  cats.forEach(c=>{byCode[c.code]=c;byName[c.name]=c;N+=c.total});
+  D=idx.reduce((a,s)=>a+s.dongs,0);
+  sugs();allList();
+  $("#sido").innerHTML=idx.map((s,i)=>`<option value="${i}">${s.sido}</option>`).join("");
+  {const si=idx.findIndex(x=>x.sido=="서울특별시");if(si>=0)$("#sido").value=si}
+  await pickSido();
+  if([...$("#sg").options].some(o=>o.value=="강남구")){$("#sg").value="강남구";pickSg()}
+  const ROT=["치킨","카페","편의점","미용실","약국","부동산","분식","입시학원","노래방","네일숍","필라테스","헬스장","치과","동물병원","중국집","빵집","횟집","피자집","호프집","족발집","곱창집","빙수집","PC방","서점","당구장","볼링장","세탁소","꽃집","세차장","태권도장"];
+  let i=0;setInterval(()=>{const w=ROT[++i%ROT.length];$("#rot").textContent=w;$("#jo").textContent=josa(w,"은","는")},2000);
+}
+async function pickSido(){
+  rows=await load("data/"+idx[$("#sido").value].file);
+  const sgs=[...new Set(rows.map(r=>r.sg))];
+  $("#sg").innerHTML=sgs.map(s=>`<option>${s}</option>`).join("");
+  pickSg();
+}
+function pickSg(){
+  $("#dong").innerHTML=rows.filter(r=>r.sg==$("#sg").value).map(r=>`<option value="${r.c}">${r.n}</option>`).join("");
+}
+const cur=()=>rows.find(r=>r.c==$("#dong").value);
+
+function stat(d,c){
+  const n=x=>x.k[c.code]||0,g=rows.filter(r=>r.sg==d.sg),cnt=n(d);
+  const share=cnt/d.t,nat=c.total/N;
+  return{cnt,sum:g.reduce((a,r)=>a+n(r),0),rank:g.filter(r=>n(r)>cnt).length+1,of:g.length,avg:c.total/D,share,nat,ratio:share/nat};
+}
+function title(s,w){
+  return s.cnt==0?`${w} 청정지대`:s.ratio>=3?`${w} 성지`:s.ratio>=1.5?`${w} 많은 동네`:s.ratio>=.67?"평균적인 동네":`${w} 귀한 동네`;
+}
+
+function look(){
+  const c=pick(),d=cur();
+  if(!c){$("#out").innerHTML='<div class="card">업종 칸에 이름을 입력하고 목록에서 골라줘. 예: 치킨, 약국, 노래방</div>';return}
+  const s=stat(d,c),top=Object.entries(d.k).sort((a,b)=>b[1]-a[1]).slice(0,10),m=top[0][1];
+  $("#out").innerHTML=`<div class="card">
+    <p class="mut" style="margin:0 0 8px">${d.sg} ${d.n}에 있는 ${c.name}</p>
+    <div class="plate">${s.cnt}<small>개</small></div><br><span class="badge">${title(s,c.name)}</span>
+    <ul>
+      <li>${d.sg} ${s.of}개 동 중 ${s.rank}위</li>
+      <li>${d.sg} 전체 ${s.sum.toLocaleString()}개</li>
+      <li>전국 동 평균은 ${s.avg.toFixed(1)}개</li>
+      <li>이 동네 가게 100곳 중 ${pct(s.share)}곳 (전국은 ${pct(s.nat)}곳)</li>
+    </ul></div>
+    <div class="card"><h3>${d.n}에서 가장 많은 업종 10개</h3>${top.map(([k,v])=>`<div class="bar"><span>${byCode[k].name}</span><i style="width:${v/m*100}%"></i><b>${v}</b></div>`).join("")}</div>${rankCard(d,c)}${relCard(c)}`;
+}
+
+function quiz(){
+  Q={d:cur(),pool:[...FUN].sort(()=>Math.random()-.5).slice(0,5),i:0,sc:[]};
+  ask();
+}
+function ask(){queueMicrotask(()=>$("#g")&&$("#g").focus());
+  const{d,pool,i}=Q,c=byCode[pool[i]],ox=c.total/D<2.5,w=c.name;
+  $("#out").innerHTML=`<div class="card"><p class="mut" style="margin:0">${i+1}번째 문제, 총 5문제 (${d.sg} ${d.n})</p>
+  <h2>우리 동네에 ${w}${josa(w,"은","는")} ${ox?"있을까?":"몇 개일까?"}</h2>`+
+  (ox?`<div class="row"><button onclick="ans(1)">있다</button><button class="alt" onclick="ans(0)">없다</button></div>`
+  :`<div class="row"><input id="g" type="number" min="0" inputmode="numeric" placeholder="숫자 입력" onkeydown="if(event.key==='Enter'&&!event.repeat)ans()"><button onclick="ans()">확인</button></div>
+  <button class="alt hbtn" onclick="this.outerHTML='<p class=hintbox>힌트: 전국 동 평균은 약 ${(c.total/D).toFixed(1)}개야</p>'">힌트 보기</button>`)+`</div>`;
+}
+function ans(v){
+  const{d,pool,i}=Q,c=byCode[pool[i]],a=d.k[c.code]||0,ox=c.total/D<2.5;
+  let s,msg;
+  if(ox){s=(a>0)==!!v?100:0;msg=a>0?`있어! ${a}개`:"없어!"}
+  else{
+    const raw=$("#g").value;if(raw==="")return;
+    const g=+raw;s=Math.max(0,100-Math.round(Math.abs(g-a)/Math.max(a,3)*100));
+    msg=`정답 ${a}개 (네 답 ${g}개)`;
+  }
+  Q.sc.push(s);
+  $("#out").innerHTML=`<div class="card"><div class="plate" style="font-size:clamp(28px,8vw,44px)">${msg}</div>
+  <p>${s}점. 이 동네는 ${title(stat(d,c),c.name)}</p>
+  <div class="row"><button id="nx" onclick="next()">${i<4?"다음 문제":"결과 보기"}</button></div></div>`;setTimeout(()=>{const b=$("#nx");b&&b.focus()},350);
+}
+function next(){Q.i++;Q.i<5?ask():end()}
+function end(){
+  const t=Math.round(Q.sc.reduce((a,b)=>a+b)/5);
+  Q.txt=`${Q.d.sg} ${Q.d.n} 동네 박사 점수 ${t}점!`;
+  $("#out").innerHTML=`<div class="card"><div class="plate">${t}<small>점</small></div><p>${Q.txt}</p>
+  <div class="row"><button onclick="navigator.clipboard.writeText(Q.txt+' '+location.href)">결과 복사</button><button class="alt" onclick="quiz()">다시 하기</button></div></div>`;
+}
+
+const CH="ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
+const cho=s=>[...s].map(x=>{const c=x.charCodeAt(0)-44032;return c>=0&&c<11172?CH[Math.floor(c/588)]:x}).join("");
+const ALIAS={헤어:"미용실",머리:"미용실",분식:"김밥",떡볶이:"김밥",술집:"주점",술:"주점",호프:"생맥주",맥주:"생맥주",병원:"의원",빵집:"빵/도넛",베이커리:"빵/도넛",커피:"카페",피씨:"PC방",헬스:"헬스장",필라테스:"요가",공인중개사:"부동산",중개:"부동산",마트:"슈퍼마켓",자장면:"중국집",짜장:"중국집",짬뽕:"중국집",회:"횟집",고기:"구이",삼겹살:"돼지고기",강아지:"애완동물",고양이:"애완동물",모텔:"여관/모텔",책방:"서점",과외:"학원",햄버거:"버거|패스트푸드",수제버거:"버거|패스트푸드",패스트푸드:"버거|패스트푸드"};
+const POP=["I21006","I21201","G20405","S20701","G21501","L10203","R10407","R10307","R10406","S20901","I21003","I20201"];
+const sub=(t,s)=>{let i=0;for(const ch of s)if(ch==t[i])i++;return i==t.length};
+const BRAND={스타벅스:"카페",이디야:"카페",메가커피:"카페",메가mgc:"카페",컴포즈:"카페",빽다방:"카페",투썸:"카페",할리스:"카페",폴바셋:"카페",커피빈:"카페",파스쿠찌:"카페",
+ bbq:"치킨",교촌:"치킨",bhc:"치킨",굽네:"치킨",네네:"치킨",푸라닭:"치킨",페리카나:"치킨",처갓집:"치킨",노랑통닭:"치킨",
+ gs25:"편의점",cu:"편의점",씨유:"편의점",세븐일레븐:"편의점",이마트24:"편의점",미니스톱:"편의점",
+ 롯데리아:"버거|패스트푸드|햄버거",맥도날드:"버거|패스트푸드|햄버거",버거킹:"버거|패스트푸드|햄버거",맘스터치:"버거|패스트푸드|햄버거",kfc:"버거|패스트푸드|치킨",
+ 도미노:"피자",피자헛:"피자",미스터피자:"피자",파파존스:"피자",피자스쿨:"피자",
+ 파리바게뜨:"빵",뚜레쥬르:"빵",성심당:"빵",베스킨라빈스:"아이스크림",배스킨라빈스:"아이스크림",설빙:"아이스크림|빙수",
+ 올리브영:"화장품",이마트:"슈퍼마켓|마트",홈플러스:"슈퍼마켓|마트",롯데마트:"슈퍼마켓|마트",하나로마트:"슈퍼마켓|마트",
+ 신전떡볶이:"분식",엽기떡볶이:"분식",김가네:"분식",죠스떡볶이:"분식",크린토피아:"세탁",다비치:"안경"};
+const AL=Object.fromEntries(Object.entries({...ALIAS,...BRAND}).map(([k,v])=>[k.toLowerCase(),v]));
+function search(q){
+  q=q.replace(/\s/g,"").toLowerCase();if(!q)return[];
+  const ts=[q];
+  Object.keys(AL).forEach(k=>{if(k==q||(k.length>1&&(k.includes(q)||q.includes(k))))ts.push(...AL[k].split("|"))});
+  const ic=/^[ㄱ-ㅎ]+$/.test(q);
+  const sc=c=>{const n=c.name.replace(/\s/g,"").toLowerCase(),m=c.mid.replace(/\s/g,""),sg=c.name.toLowerCase().split(/[\/·\s]+/).filter(x=>x.length>1);let b=9;
+    for(const t of ts)b=Math.min(b,n.startsWith(t)?0:n.includes(t)?1:ic&&cho(n).includes(t)?2:sg.some(x=>t.includes(x))?2.5:m.includes(t)?3:c.big.includes(t)?4:t.length>1&&sub(t,n)?5:9);
+    return b};
+  return cats.map(c=>[sc(c),c]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]||b[1].total-a[1].total).slice(0,8).map(x=>x[1]);
+}
+const isBrand=q=>{q=q.replace(/\s/g,"").toLowerCase();return Object.keys(BRAND).some(k=>k.toLowerCase()==q)};
+const relOf=c=>cats.filter(x=>x.mid==c.mid&&x.code!=c.code).sort((a,b)=>b.total-a.total);
+const relCard=c=>{const r=relOf(c).slice(0,8);return r.length?`<div class="card"><h3>같은 계열 업종도 볼래? (${c.mid})</h3><div class="chips" id="relbox">${r.map(x=>`<button data-c="${x.code}">${x.name}</button>`).join("")}</div></div>`:""};
+function sugs(){
+  const v=$("#cat").value.trim(),r=v?search(v):POP.map(k=>byCode[k]);
+  $("#sugt").textContent=!v?"자주 찾는 업종":r.length?(isBrand(v)?`'${v}'은(는) 가게 이름이라 브랜드별 집계는 없어. 같은 업종으로 찾아봤어:`:"이 중에 있어?"):"못 찾았어. 업종 이름(예: 카페, 치킨)이나 대표 가게 이름(예: 스타벅스)으로 써볼래?";
+  const rel=v&&r.length?relOf(r[0]).filter(c=>!r.includes(c)).slice(0,6):[];
+  $("#sug").innerHTML=r.map(c=>`<button data-c="${c.code}">${c.name}</button>`).join("")+(rel.length?`<span class="mut" style="width:100%;margin-top:6px">같은 계열 업종</span>`+rel.map(c=>`<button data-c="${c.code}">${c.name}</button>`).join(""):"");
+}
+const pick=()=>{const v=$("#cat").value.trim();return byName[v]||search(v)[0]};
+const chip=e=>{const c=byCode[e.target.dataset.c];if(c){$("#cat").value=c.name;$("#cat2").value=c.name;$("#all").open=false;look()}};
+$("#sug").onclick=chip;$("#out").onclick=e=>{if(e.target.closest("#relbox"))chip(e)};$("#allbox").onclick=chip;
+function allList(){
+  const g={};cats.forEach(c=>((g[c.big]??={})[c.mid]??=[]).push(c));
+  $("#allbox").innerHTML=Object.entries(g).map(([b,ms])=>`<details><summary>${b}</summary>${Object.entries(ms).map(([m,l])=>`<p class="mut" style="margin:8px 0 4px">${m}</p><div class="chips">${l.sort((x,y)=>y.total-x.total).map(c=>`<button data-c="${c.code}">${c.name}</button>`).join("")}</div>`).join("")}</details>`).join("");
+}
+
+let ALL=null;
+async function loadAll(){
+  if(!ALL){const p=await Promise.all(idx.map(s=>load("data/"+s.file).then(r=>r.map(x=>({...x,sd:s.sido})))));ALL=p.flat()}
+  return ALL;
+}
+async function nation(code){
+  $("#nat").innerHTML="전국 동네를 비교하는 중이야...";
+  const c=byCode[code],a=await loadAll(),n=x=>x.k[code]||0,w=c.name+josa(c.name,"이","가");
+  const top=[...a].sort((x,y)=>n(y)-n(x)).slice(0,10),zero=a.filter(x=>n(x)==0).length;
+  $("#nat").innerHTML=`<h3>전국에서 ${w} 가장 많은 동 TOP 10</h3><ol>${top.map(x=>`<li>${x.sd} ${x.sg} ${x.n} ${n(x)}개</li>`).join("")}</ol><p class="mut" style="margin:0">전국 ${D.toLocaleString()}개 동 중 ${zero.toLocaleString()}곳(${(zero/D*100).toFixed(0)}%)은 ${w} 하나도 없어. 규모가 큰 읍·면·신도시 동이 위에 오르기 쉬워.</p>`;
+}
+async function twin(){
+  $("#twin").innerHTML="전국 동네를 비교하는 중이야...";
+  const d=cur(),a=await loadAll(),ks=cats.map(c=>c.code),vec=x=>ks.map(k=>(x.k[k]||0)/x.t);
+  const v=vec(d),nv=Math.hypot(...v);
+  const best=a.filter(x=>x.c!=d.c&&x.t>=50).map(x=>{const u=vec(x);let s=0;for(let i=0;i<v.length;i++)s+=v[i]*u[i];return[s/(nv*Math.hypot(...u)),x]}).sort((p,q)=>q[0]-p[0]).slice(0,3);
+  $("#twin").innerHTML=`<h3>${d.n}${josa(d.n,"과","와")} 업종 구성이 가장 닮은 동네</h3><ol>${best.map(([s,x])=>`<li>${x.sd} ${x.sg} ${x.n} (닮은 정도 ${(s*100).toFixed(0)}%)</li>`).join("")}</ol><p class="mut" style="margin:0">가게 수가 아니라 업종 비중이 얼마나 비슷한지로 비교했어.</p>`;
+}
+$("#cat").oninput=()=>{sugs();$("#cat2").value=$("#cat").value};
+$("#cat2").oninput=()=>{$("#cat").value=$("#cat2").value;sugs()};
+$("#cat").onkeydown=e=>{if(e.key=="Enter")look()};
+
+function rankCard(d,c){
+  const n=x=>x.k[c.code]||0,g=rows.filter(r=>r.sg==d.sg).sort((a,b)=>n(b)-n(a)),zero=g.filter(r=>n(r)==0).length,w=c.name+josa(c.name,"이","가");
+  return `<div class="card"><h3>${d.sg}에서 ${w} 가장 많은 동</h3><ul>${g.slice(0,5).map(r=>`<li${r.c==d.c?' style="font-weight:800"':''}>${r.n} ${n(r)}개</li>`).join("")}</ul><p class="mut" style="margin:0">${d.sg}에는 ${c.name}${josa(c.name,"이","가")} 하나도 없는 동이 ${zero}곳 있어.</p></div>`+specCard(d)+`<div class="card" id="nat"><button class="alt" style="width:100%" onclick="nation('${c.code}')">전국 TOP 10도 볼래?</button></div>`;
+}
+function specCard(d){
+  const sp=Object.entries(d.k).filter(([k,v])=>v>=5).map(([k,v])=>[k,v,(v/d.t)/(byCode[k].total/N)]).sort((a,b)=>b[2]-a[2]).slice(0,3);
+  if(!sp.length)return"";
+  return `<div class="card"><h3>${d.n}의 특산 업종</h3><p class="mut" style="margin:0 0 6px">전국 평균보다 비중이 유독 높은 업종이야 (5개 이상인 업종만).</p>${sp.map(([k,v,r])=>`<div class="bar" style="grid-template-columns:1fr auto"><span>${byCode[k].name} ${v}개</span><b>전국의 ${r.toFixed(1)}배</b></div>`).join("")}</div>`;
+}
+function bigStats(d){
+  const nb={},db={};
+  cats.forEach(c=>nb[c.big]=(nb[c.big]||0)+c.total);
+  Object.entries(d.k).forEach(([k,v])=>{const b=byCode[k].big;db[b]=(db[b]||0)+v});
+  return Object.keys(nb).map(b=>{const sh=(db[b]||0)/d.t,nat=nb[b]/N,r=sh/nat;return{b,sh,nat,r,l:r>=1.3?"높음":r<=.75?"적음":"보통"}}).sort((x,y)=>y.nat-x.nat);
+}
+function prof(){
+  const d=cur(),top=Object.entries(d.k).sort((a,b)=>b[1]-a[1]).slice(0,10),m=top[0][1],bs=bigStats(d);
+  const big=bs.filter(x=>x.nat>=.03),hi=[...big].sort((x,y)=>y.r-x.r)[0],lo=[...big].sort((x,y)=>x.r-y.r)[0];
+  $("#out").innerHTML=`<div class="card"><h2 style="margin:0">${d.sg} ${d.n}</h2><p class="mut" style="margin:4px 0 0">등록된 가게 ${d.t.toLocaleString()}곳, 업종 ${Object.keys(d.k).length}종류</p><p style="margin:10px 0 0"><b>${hi.b}</b> 비중이 전국보다 높고, <b>${lo.b}</b> 비중이 낮은 동네야.</p></div>
+  <div class="card"><h3>동네 성격</h3>${bs.map(x=>`<div class="bar" style="grid-template-columns:7em 1fr 7em"><span>${x.b}</span><i style="width:${Math.min(100,x.sh*100)}%"></i><b>${x.l} ${pct(x.sh)}%</b></div>`).join("")}<p class="mut" style="margin:8px 0 0">전국 평균 비중과 비교한 상대 평가야 (±30% 안팎이면 보통).</p></div>`+specCard(d)+
+  `<div class="card"><h3>가장 많은 업종 10개</h3>${top.map(([k,v])=>`<div class="bar"><span>${byCode[k].name}</span><i style="width:${v/m*100}%"></i><b>${v}</b></div>`).join("")}</div><div class="card" id="twin"><button class="alt" style="width:100%" onclick="twin()">업종 구성이 닮은 쌍둥이 동네 찾기</button></div>`;
+}
+function rnd(e){
+  e.preventDefault();const r=rows[Math.floor(Math.random()*rows.length)];
+  $("#sg").value=r.sg;pickSg();$("#dong").value=r.c;prof();
+}
+
+let V=null;
+function vs(){V={d:cur(),i:0,ok:0};vq()}
+function vq(){
+  const d=V.d;let a,b;
+  for(let t=0;t<30;t++){[a,b]=[...FUN].sort(()=>Math.random()-.5).slice(0,2);if((d.k[a]||0)!=(d.k[b]||0))break}
+  V.p=[a,b];
+  $("#out").innerHTML=`<div class="card"><p class="mut" style="margin:0">${V.i+1}번째 문제, 총 5문제 (${d.sg} ${d.n})</p><h2>우리 동네에는 어느 쪽이 더 많을까?</h2><div class="row"><button onclick="va(0)">${byCode[a].name}</button><button class="alt" onclick="va(1)">${byCode[b].name}</button></div></div>`;
+}
+function va(s){
+  const d=V.d,n=V.p.map(k=>d.k[k]||0),ok=s==(n[0]>n[1]?0:1);V.ok+=ok?1:0;
+  $("#out").innerHTML=`<div class="card"><div class="plate" style="font-size:clamp(28px,8vw,44px)">${ok?"정답!":"아쉬워!"}</div><p>${byCode[V.p[0]].name} ${n[0]}개, ${byCode[V.p[1]].name} ${n[1]}개</p><div class="row"><button id="nx" onclick="vn()">${V.i<4?"다음 문제":"결과 보기"}</button></div></div>`;setTimeout(()=>{const b=$("#nx");b&&b.focus()},350);
+}
+function vn(){
+  V.i++;if(V.i<5)return vq();
+  V.txt=`${V.d.sg} ${V.d.n}에서 많은 쪽 맞히기 ${V.ok}/5!`;
+  $("#out").innerHTML=`<div class="card"><div class="plate">${V.ok}<small>/5</small></div><p>${V.txt}</p><div class="row"><button onclick="navigator.clipboard.writeText(V.txt+' '+location.href)">결과 복사</button><button class="alt" onclick="vs()">다시 하기</button></div></div>`;
+}
+
+function sim(){
+  const d=cur(),g=rows.filter(r=>r.sg==d.sg),c=$("#cat").value.trim()?pick():null;
+  const it=cats.filter(x=>x.total>=3000&&!/기타|그 외/.test(x.name)).map(x=>{const e=d.t*x.total/N,v=d.k[x.code]||0;return{x,e,v,r:v/e,a:g.reduce((s,r)=>s+(r.k[x.code]||0),0)/g.length}});
+  const li=(y,t)=>`<li>${y.x.name}: ${t} <span class="mut">(${d.sg} 동 평균 ${y.a.toFixed(1)}곳)</span></li>`;
+  const gap=it.filter(y=>y.e>=3).sort((p,q)=>p.r-q.r||q.e-p.e).slice(0,6),sat=it.filter(y=>y.v>=5).sort((p,q)=>q.r-p.r).slice(0,5);
+  let one="";
+  if(c){const e=d.t*c.total/N,v=d.k[c.code]||0,r=v/e;one=`<div class="card"><h3>${c.name} 창업 체크</h3><p style="margin:0">전국 평균 비중이면 약 ${e.toFixed(1)}곳인데 지금은 ${v}곳이야. ${r>=1.5?"이미 많은 편이라 경쟁이 치열할 수 있어.":r>=.67?"평균 수준이야.":"상대적으로 적은 편이야."}</p></div>`}
+  $("#out").innerHTML=`<div class="card"><h2 style="margin:0">${d.sg} ${d.n} 창업 시뮬레이터</h2><p class="mut" style="margin:4px 0 0">이 동네 가게 ${d.t.toLocaleString()}곳을 전국 평균 업종 구성과 비교했어.</p></div>${one}
+  <div class="card"><h3>전국 평균보다 부족한 업종</h3><ul>${gap.map(y=>li(y,`전국 평균 비중이면 약 ${y.e.toFixed(0)}곳, 지금 ${y.v}곳`)).join("")}</ul></div>
+  <div class="card"><h3>이미 몰려 있는 업종</h3><ul>${sat.map(y=>li(y,`전국 평균의 ${y.r.toFixed(1)}배, ${y.v}곳`)).join("")}</ul></div>
+  <div class="card mut">주의: 가게 수가 적다고 수요가 있다는 뜻은 아니야. 인구, 유동인구, 임대료, 매출은 이 데이터에 없어서 창업 판단이 아니라 참고용 힌트로만 봐.</div>`;
+}
+async function rank(){
+  const t=RT,f=$("#rf").value,box=$("#out"),c=pick();
+  if(["most","share","low"].includes(t)&&!c){box.innerHTML='<div class="card">이 랭킹은 업종이 필요해. 위 업종 칸에 업종을 입력해줘.</div>';return}
+  box.innerHTML='<div class="card">전국 동네를 비교하는 중이야...</div>';
+  const a=(await loadAll()).filter(x=>f=="all"||(f=="eup")==/[읍면]$/.test(x.n));
+  const nm=x=>`${x.sd} ${x.sg} ${x.n}`,n=x=>x.k[c.code]||0,w=c?c.name+josa(c.name,"이","가"):"";
+  let h,r,note="";
+  if(t=="most"){h=`${w} 가장 많은 동네`;r=[...a].sort((x,y)=>n(y)-n(x)).slice(0,10).map(x=>[nm(x),n(x)+"개"]);note="규모가 큰 동네가 위에 오르기 쉬워."}
+  else if(t=="share"){h=`${c.name} 비중이 가장 높은 동네 (가게 100곳 중)`;r=a.filter(x=>x.t>=100).sort((x,y)=>n(y)/y.t-n(x)/x.t).slice(0,10).map(x=>[nm(x),`${pct(n(x)/x.t)}곳 (${n(x)}개)`]);note="가게가 100곳 미만인 동네는 뺐어."}
+  else if(t=="low"){const g={};a.forEach(x=>{const k=x.sd+" "+x.sg,o=g[k]||(g[k]={t:0,v:0,d:0});o.t+=x.t;o.v+=n(x);o.d++});
+    h=`${w} 가장 귀한 시군구 (가게 100곳 중)`;r=Object.entries(g).filter(([k,o])=>o.t>=3000).sort((p,q)=>p[1].v/p[1].t-q[1].v/q[1].t).slice(0,10).map(([k,o])=>[k,`${pct(o.v/o.t)}곳 (${o.v}개, 동 ${o.d}개)`]);note="가게가 3,000곳 미만인 시군구는 뺐어."}
+  else if(t=="diverse"){h="업종이 가장 다양한 동네";r=[...a].sort((x,y)=>Object.keys(y.k).length-Object.keys(x.k).length||y.t-x.t).slice(0,10).map(x=>[nm(x),`${Object.keys(x.k).length}종류 (가게 ${x.t.toLocaleString()}곳)`]);note="전체 247종류 중 몇 종류가 등록돼 있는지 센 거야."}
+  else{h="가게가 가장 많은 동네";r=[...a].sort((x,y)=>y.t-x.t).slice(0,10).map(x=>[nm(x),x.t.toLocaleString()+"곳"])}
+  box.innerHTML=`<div class="card"><h3>${h}</h3><ol>${r.map(([p,q])=>`<li>${p}, ${q}</li>`).join("")}</ol><p class="mut" style="margin:0">${note}</p></div>`;
+}
+
+let RT="most";
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".panel").forEach(p=>p.hidden=p.id!="p-"+b.dataset.t);
+  document.querySelectorAll(".seg button").forEach(x=>x.classList.remove("on"));
+  $("#out").innerHTML="";
+  if(b.dataset.t=="ana")$("#prof").click();
+});
+document.querySelectorAll(".seg").forEach(g=>g.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  g.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));
+}));
+document.querySelectorAll("#rkseg button").forEach(b=>b.addEventListener("click",()=>{RT=b.dataset.rt;rank()}));
+$("#rf").onchange=()=>{if($("#rkseg .on"))rank()};
+const auto=()=>{const on=document.querySelector("#p-ana:not([hidden]) .seg .on");if(on)on.click()};
+$("#sido").onchange=async()=>{await pickSido();auto()};$("#sg").onchange=()=>{pickSg();auto()};$("#dong").onchange=auto;
+const go=f=>e=>f(e);
+$("#look").onclick=go(look);$("#quiz").onclick=go(quiz);
+$("#prof").onclick=go(prof);$("#vs").onclick=go(vs);$("#rnd").onclick=go(rnd);$("#sim").onclick=go(sim);
+init();
+</script>
+</body>
+</html>
